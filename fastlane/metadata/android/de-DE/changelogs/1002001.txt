@@ -1,0 +1,3 @@
+• Die geführte Tour funktioniert besser mit Screenreadern und Tastaturen: Der Fokus springt zu jedem Schritt, und Escape überspringt die Tour
+• Die geführte Tour wird an derselben Stelle fortgesetzt, wenn Android die App schließt
+• Aktualisierte Bibliotheken

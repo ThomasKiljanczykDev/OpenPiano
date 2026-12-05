@@ -1,0 +1,3 @@
+• Przewodnik działa lepiej z czytnikami ekranu i klawiaturą: fokus przechodzi do każdego kroku, a Escape pomija przewodnik
+• Przewodnik wznawia się w tym samym miejscu, jeśli Android zamknie aplikację
+• Zaktualizowane biblioteki

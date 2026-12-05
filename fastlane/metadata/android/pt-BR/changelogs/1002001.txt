@@ -1,0 +1,3 @@
+• O tour guiado funciona melhor com leitores de tela e teclados: o foco vai para cada etapa, e Esc pula o tour
+• O tour guiado continua de onde você parou se o Android fechar o app
+• Bibliotecas atualizadas
