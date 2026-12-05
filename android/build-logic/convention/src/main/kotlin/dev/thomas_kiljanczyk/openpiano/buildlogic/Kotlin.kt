@@ -25,6 +25,8 @@ fun Project.configureKotlinAndroid(extension: CommonExtension) {
             version = release(libs.int("compileSdk")) { minorApiLevel = libs.int("compileSdkMinor") }
         }
         defaultConfig.minSdk = libs.int("minSdk")
+        // :app strips native libs and extracts their symbols with this NDK; AGP's default may not be installed.
+        ndkVersion = libs.findVersion("ndkVersion").get().requiredVersion
         compileOptions.sourceCompatibility = JavaVersion.VERSION_17
         compileOptions.targetCompatibility = JavaVersion.VERSION_17
     }
