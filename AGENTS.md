@@ -21,12 +21,11 @@ and a root `.idea/` is ignored outright. `PLAN.md` is the v1 spec; it is authori
 | `core:model` | Pure Kotlin. `MidiMessage`, `Note`, `Piano`, `KeyboardLayout`, `KeyLabelMode`. No Android deps |
 | `core:common` | Dispatcher qualifiers, `@ApplicationScope`, `allowingThreadDiskReads` StrictMode scoping helper |
 | `core:designsystem` | Theme, color, type, key-color tokens |
-| `core:ui` | Shared composables |
+| `core:ui` | Shared composables, `tutorial.TourAnchor` keys for the [Onboard](https://github.com/ThomasKiljanczykDev/Onboard) guided tour |
 | `core:datastore-proto` | `user_preferences.proto` + serializer |
 | `core:data` | `UserPreferencesRepository` over DataStore |
 | `core:audio` | Oboe + TSF + JNI. `AudioEngine` interface, `OboeAudioEngine`, Hilt module, SF3 asset |
 | `core:analytics` | `AnalyticsHelper` interface. No Firebase dependency — see "Product flavors" below |
-| `core:tutorial` | Guided-tour overlay: `TourAnchor`, `TourHost`, `TourStep`, card placement, version gating, chrome strings |
 | `core:midi` | MIDI I/O support |
 | `core:testing` | Shared test utilities |
 | `feature:keyboard:impl` | Compose keyboard, `KeyboardViewModel`, navigation |

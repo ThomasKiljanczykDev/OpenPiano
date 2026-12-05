@@ -21,7 +21,9 @@ fun VersionCatalog.int(alias: String): Int = findVersion(alias).get().requiredVe
 
 fun Project.configureKotlinAndroid(extension: CommonExtension) {
     extension.apply {
-        compileSdk = libs.int("compileSdk")
+        compileSdk {
+            version = release(libs.int("compileSdk")) { minorApiLevel = libs.int("compileSdkMinor") }
+        }
         defaultConfig.minSdk = libs.int("minSdk")
         compileOptions.sourceCompatibility = JavaVersion.VERSION_17
         compileOptions.targetCompatibility = JavaVersion.VERSION_17

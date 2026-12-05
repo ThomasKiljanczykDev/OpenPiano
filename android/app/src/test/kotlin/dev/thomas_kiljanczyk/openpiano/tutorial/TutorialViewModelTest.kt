@@ -1,10 +1,12 @@
 package dev.thomas_kiljanczyk.openpiano.tutorial
 
+import dev.thomas_kiljanczyk.openpiano.core.model.tutorial.CURRENT_TUTORIAL_VERSION
 import dev.thomas_kiljanczyk.openpiano.core.testing.FakeUserPreferencesRepository
 import dev.thomas_kiljanczyk.openpiano.core.testing.MainDispatcherRule
-import dev.thomas_kiljanczyk.openpiano.core.tutorial.CURRENT_TUTORIAL_VERSION
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -18,58 +20,29 @@ class TutorialViewModelTest {
     private fun viewModel() = TutorialViewModel(repository)
 
     @Test
-    fun `fresh install starts the tour at the first step`() {
-        assertEquals(TutorialPhase.Tour(0), viewModel().phase)
+    fun `fresh install has the tour pending`() {
+        assertTrue(viewModel().tourPending.value)
     }
 
     @Test
-    fun `completed version shows no tour`() {
+    fun `completed version has no tour pending`() {
         runTest { repository.setTutorialCompletedVersion(CURRENT_TUTORIAL_VERSION) }
-        assertEquals(TutorialPhase.None, viewModel().phase)
+        assertFalse(viewModel().tourPending.value)
     }
 
     @Test
-    fun `next advances one step`() {
+    fun `finish records the version and clears the pending tour`() {
         val viewModel = viewModel()
-        viewModel.next(STEP_COUNT)
-        assertEquals(TutorialPhase.Tour(1), viewModel.phase)
-    }
-
-    @Test
-    fun `next on the last step finishes and records the version`() {
-        val viewModel = viewModel()
-        repeat(STEP_COUNT) { viewModel.next(STEP_COUNT) }
-        assertEquals(TutorialPhase.None, viewModel.phase)
-        assertEquals(CURRENT_TUTORIAL_VERSION, repository.tutorialCompletedVersion.value)
-    }
-
-    @Test
-    fun `finish records the version`() {
-        val viewModel = viewModel()
-        viewModel.next(STEP_COUNT)
         viewModel.finish()
-        assertEquals(TutorialPhase.None, viewModel.phase)
         assertEquals(CURRENT_TUTORIAL_VERSION, repository.tutorialCompletedVersion.value)
+        assertFalse(viewModel.tourPending.value)
     }
 
     @Test
-    fun `replay after completion restarts at the first step`() = runTest {
+    fun `replay after completion makes the tour pending again`() = runTest {
         val viewModel = viewModel()
         viewModel.finish()
         repository.setTutorialCompletedVersion(0)
-        assertEquals(TutorialPhase.Tour(0), viewModel.phase)
-    }
-
-    @Test
-    fun `emissions while touring are ignored`() = runTest {
-        val viewModel = viewModel()
-        viewModel.next(STEP_COUNT)
-        repository.setTutorialCompletedVersion(CURRENT_TUTORIAL_VERSION)
-        repository.setTutorialCompletedVersion(0)
-        assertEquals(TutorialPhase.Tour(1), viewModel.phase)
-    }
-
-    private companion object {
-        const val STEP_COUNT = 3
+        assertTrue(viewModel.tourPending.value)
     }
 }

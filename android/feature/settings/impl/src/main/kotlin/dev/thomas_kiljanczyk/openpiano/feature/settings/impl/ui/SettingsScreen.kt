@@ -34,14 +34,13 @@ import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.thomas_kiljanczyk.onboard.tour.LocalTourState
+import dev.thomas_kiljanczyk.onboard.tour.tourAnchor
 import dev.thomas_kiljanczyk.openpiano.core.data.model.KeyboardSettings
 import dev.thomas_kiljanczyk.openpiano.core.model.KeyLabelMode
 import dev.thomas_kiljanczyk.openpiano.core.model.ThemeMode
 import dev.thomas_kiljanczyk.openpiano.core.model.TouchHitTestMode
-import dev.thomas_kiljanczyk.openpiano.core.tutorial.LocalTourExpansion
-import dev.thomas_kiljanczyk.openpiano.core.tutorial.TourAnchor
-import dev.thomas_kiljanczyk.openpiano.core.tutorial.TourExpandable
-import dev.thomas_kiljanczyk.openpiano.core.tutorial.tourAnchor
+import dev.thomas_kiljanczyk.openpiano.core.ui.tutorial.TourAnchor
 import dev.thomas_kiljanczyk.openpiano.feature.settings.impl.R
 import dev.thomas_kiljanczyk.openpiano.feature.settings.impl.domain.LanguageOption
 import dev.thomas_kiljanczyk.openpiano.feature.settings.impl.domain.SupportedLanguages
@@ -275,7 +274,7 @@ private fun GeneralSection(
 @Composable
 private fun TouchPrecisionRow(visible: Boolean, value: Int, onValueChange: (Int) -> Unit) {
     AnimatedVisibility(
-        visible = visible || LocalTourExpansion.current.isForcedOpen(TourExpandable.PRECISION_SLIDER),
+        visible = visible || LocalTourState.current?.currentStep?.anchor == TourAnchor.SETTINGS_TOUCH_PRECISION,
         enter = fadeIn() + expandVertically(),
         exit = fadeOut() + shrinkVertically(),
     ) {

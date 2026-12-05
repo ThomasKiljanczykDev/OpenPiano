@@ -39,16 +39,16 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.thomas_kiljanczyk.onboard.tour.tourAnchor
 import dev.thomas_kiljanczyk.openpiano.core.audio.AudioEngine
 import dev.thomas_kiljanczyk.openpiano.core.audio.DEFAULT_VELOCITY
 import dev.thomas_kiljanczyk.openpiano.core.midi.MidiOutputPort
 import dev.thomas_kiljanczyk.openpiano.core.model.Note
 import dev.thomas_kiljanczyk.openpiano.core.model.Piano
-import dev.thomas_kiljanczyk.openpiano.core.tutorial.TourAnchor
-import dev.thomas_kiljanczyk.openpiano.core.tutorial.tourAnchor
 import dev.thomas_kiljanczyk.openpiano.core.ui.LandscapeLayout
 import dev.thomas_kiljanczyk.openpiano.core.ui.LockDisplayCutoutMode
 import dev.thomas_kiljanczyk.openpiano.core.ui.LockScreenOrientation
+import dev.thomas_kiljanczyk.openpiano.core.ui.tutorial.TourAnchor
 
 private val OVERVIEW_HEIGHT = 48.dp
 

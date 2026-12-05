@@ -1,8 +1,8 @@
-package dev.thomas_kiljanczyk.openpiano.core.tutorial
+package dev.thomas_kiljanczyk.openpiano.core.model.tutorial
 
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import kotlin.test.Test
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 class TutorialGatingTest {
 
