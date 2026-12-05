@@ -3,12 +3,12 @@
 <p>
   <img src="../docs/images/google-play-badge-unavailable.png" height="60" alt="Not yet available on Google Play">
   <img src="../docs/images/fdroid-badge-unavailable.png" height="60" alt="Not yet available on F-Droid">
-  <a href="https://buymeacoffee.com/thomas.kiljanczyk.dev"><img src="https://img.shields.io/badge/Buy%20me%20a%20coffee-FFDD00?logo=buymeacoffee&logoColor=black" height="45" alt="Buy me a coffee"></a>
 </p>
 
 [![CI (Android)](https://github.com/ThomasKiljanczykDev/OpenPiano/actions/workflows/ci-android.yml/badge.svg?branch=main)](https://github.com/ThomasKiljanczykDev/OpenPiano/actions/workflows/ci-android.yml)
 [![Publish privacy policy](https://github.com/ThomasKiljanczykDev/OpenPiano/actions/workflows/cd-privacy-policy.yml/badge.svg?branch=main)](https://github.com/ThomasKiljanczykDev/OpenPiano/actions/workflows/cd-privacy-policy.yml)
 [![License: GPL v3+](https://img.shields.io/badge/License-GPLv3%2B-blue.svg)](../LICENSE)
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-support-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/thomas.kiljanczyk.dev)
 
 # OpenPiano Android Client
 
@@ -65,3 +65,7 @@ See [AGENTS.md](../AGENTS.md#verification) for the full verification commands (d
 ## Module structure
 
 See [AGENTS.md](../AGENTS.md#modules) for the module map and dependency rules.
+
+## Support
+
+If OpenPiano is useful to you, you can [buy me a coffee](https://buymeacoffee.com/thomas.kiljanczyk.dev).
