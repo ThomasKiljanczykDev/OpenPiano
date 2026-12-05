@@ -1,0 +1,3 @@
+• Guided tour works better with screen readers and keyboards: focus moves to each step, and Escape skips the tour
+• The guided tour resumes where you left off if Android closes the app
+• Updated libraries
