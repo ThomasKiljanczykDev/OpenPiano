@@ -1,4 +1,4 @@
-package dev.thomas_kiljanczyk.openpiano.core.tutorial
+package dev.thomas_kiljanczyk.openpiano.core.ui.tutorial
 
 /** Declared here so `:app` can reference targets without a feature-to-feature dependency. */
 enum class TourAnchor {

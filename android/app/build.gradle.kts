@@ -91,7 +91,7 @@ dependencies {
     implementation(projects.core.data)
     implementation(projects.core.designsystem)
     implementation(projects.core.midi)
-    implementation(projects.core.tutorial)
+    implementation(libs.onboard.tour)
     implementation(projects.core.ui)
     implementation(projects.feature.keyboard.impl)
     implementation(projects.feature.settings.impl)

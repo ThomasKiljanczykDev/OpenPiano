@@ -1,4 +1,4 @@
-package dev.thomas_kiljanczyk.openpiano.core.tutorial
+package dev.thomas_kiljanczyk.openpiano.core.model.tutorial
 
 const val CURRENT_TUTORIAL_VERSION = 1
 

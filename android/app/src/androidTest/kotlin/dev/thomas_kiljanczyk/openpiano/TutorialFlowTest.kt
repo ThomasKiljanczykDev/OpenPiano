@@ -15,10 +15,10 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
+import dev.thomas_kiljanczyk.openpiano.core.model.tutorial.CURRENT_TUTORIAL_VERSION
 import dev.thomas_kiljanczyk.openpiano.core.testing.AudioEvent
 import dev.thomas_kiljanczyk.openpiano.core.testing.FakeAudioEngine
 import dev.thomas_kiljanczyk.openpiano.core.testing.FakeUserPreferencesRepository
-import dev.thomas_kiljanczyk.openpiano.core.tutorial.CURRENT_TUTORIAL_VERSION
 import dev.thomas_kiljanczyk.openpiano.feature.keyboard.impl.PIANO_KEYBOARD_TEST_TAG
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -28,7 +28,7 @@ import org.junit.Test
 import org.junit.rules.RuleChain
 import org.junit.runner.RunWith
 import javax.inject.Inject
-import dev.thomas_kiljanczyk.openpiano.core.tutorial.R as TutorialR
+import dev.thomas_kiljanczyk.onboard.tour.R as OnboardR
 import dev.thomas_kiljanczyk.openpiano.feature.keyboard.impl.R as KeyboardR
 import dev.thomas_kiljanczyk.openpiano.feature.settings.impl.R as SettingsR
 
@@ -76,7 +76,7 @@ class TutorialFlowTest {
 
     private fun assertStep(index: Int) {
         composeRule.onNodeWithText(str(TITLES[index - 1])).assertExists()
-        composeRule.onNodeWithText(str(TutorialR.string.tutorial_step_counter, index, STEP_COUNT)).assertExists()
+        composeRule.onNodeWithText(str(OnboardR.string.onboard_tour_step_counter, index, STEP_COUNT)).assertExists()
     }
 
     private fun keyboardComposed(): Boolean = composeRule
@@ -87,9 +87,9 @@ class TutorialFlowTest {
         composeRule.waitUntil(WAIT_MS) { keyboardComposed() == expected }
     }
 
-    private fun clickNext() = composeRule.onNodeWithText(str(TutorialR.string.tutorial_next)).performClick()
+    private fun clickNext() = composeRule.onNodeWithText(str(OnboardR.string.onboard_tour_next)).performClick()
 
-    private fun clickSkip() = composeRule.onNodeWithText(str(TutorialR.string.tutorial_skip)).performClick()
+    private fun clickSkip() = composeRule.onNodeWithText(str(OnboardR.string.onboard_tour_skip)).performClick()
 
     private fun tapKeysArea() = composeRule.onRoot().performTouchInput {
         click(Offset(width * KEY_TAP_X_FRACTION, height * KEY_TAP_Y_FRACTION))
@@ -114,10 +114,10 @@ class TutorialFlowTest {
             assertKeyboardComposed(expected = step < FIRST_SETTINGS_STEP)
         }
 
-        composeRule.onNodeWithText(str(TutorialR.string.tutorial_done)).performClick()
+        composeRule.onNodeWithText(str(OnboardR.string.onboard_tour_done)).performClick()
 
         composeRule.onNodeWithTag(PIANO_KEYBOARD_TEST_TAG).assertExists()
-        composeRule.onNodeWithText(str(TutorialR.string.tutorial_done)).assertDoesNotExist()
+        composeRule.onNodeWithText(str(OnboardR.string.onboard_tour_done)).assertDoesNotExist()
         assertEquals(CURRENT_TUTORIAL_VERSION, repository.tutorialCompletedVersion.value)
     }
 

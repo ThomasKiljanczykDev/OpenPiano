@@ -11,7 +11,7 @@ protobufPlugin = "0.10.0"
 coreKtx = "1.19.1"
 lifecycle = "2.11.0"
 activityCompose = "1.13.0"
-composeBom = "2026.09.00"
+composeBom = "2026.12.00"
 navigationCompose = "2.10.2"
 datastore = "1.2.1"
 coroutines = "1.11.0"
@@ -22,6 +22,8 @@ androidxTestRunner = "1.7.0"
 espressoCore = "3.7.0"
 turbine = "1.2.1"
 compileSdk = "37"
+# Compose 1.13 requires 37.1; AGP records the minor level in each AAR.
+compileSdkMinor = "1"
 minSdk = "26"
 targetSdk = "37"
 ndkVersion = "29.0.14206865"
@@ -33,6 +35,7 @@ composeScreenshot = "0.0.1-alpha16"
 googleServices = "4.5.0"
 firebaseCrashlytics = "3.0.8"
 firebaseBom = "34.19.0"
+onboard = "0.2.0"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -60,6 +63,7 @@ kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-
 kotlinx-coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "coroutines" }
 protobuf-kotlin-lite = { group = "com.google.protobuf", name = "protobuf-kotlin-lite", version.ref = "protobuf" }
 protobuf-protoc = { group = "com.google.protobuf", name = "protoc", version.ref = "protobuf" }
+onboard-tour = { group = "dev.thomas-kiljanczyk", name = "onboard-tour", version.ref = "onboard" }
 oboe = { group = "com.google.oboe", name = "oboe", version.ref = "oboe" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 androidx-test-junit = { group = "androidx.test.ext", name = "junit", version.ref = "androidxTestJunit" }
