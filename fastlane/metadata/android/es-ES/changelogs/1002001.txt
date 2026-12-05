@@ -1,0 +1,3 @@
+• El recorrido guiado funciona mejor con lectores de pantalla y teclados: el foco pasa a cada paso y Escape omite el recorrido
+• El recorrido guiado continúa donde lo dejaste si Android cierra la aplicación
+• Bibliotecas actualizadas
