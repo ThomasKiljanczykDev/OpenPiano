@@ -115,6 +115,7 @@ dependencies {
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.hilt.android.testing)
     "kspAndroidTest"(libs.hilt.compiler)
+    "kspAndroidTest"(libs.kotlin.metadata.jvm)
 
     baselineProfile(projects.baselineprofile)
 

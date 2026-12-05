@@ -23,6 +23,7 @@ dependencies {
     screenshotDependency(projects.core.ui)
     screenshotDependency(projects.core.designsystem)
     screenshotDependency(projects.core.model)
+    screenshotDependency(projects.core.data)
     screenshotDependency(projects.feature.keyboard.impl)
     screenshotDependency(projects.feature.settings.impl)
 
