@@ -31,7 +31,7 @@ internal class MidiSender {
     fun send(status: Int, channel: Int, data1: Int, data2: Int) {
         val bytes = MidiMessage.toBytes(status, channel, data1, data2)
         // onSend throws if the port went stale between the last status update and this send.
-        runCatching { receiver?.onSend(bytes, 0, bytes.size, System.nanoTime()) }
+        val _ = runCatching { receiver?.onSend(bytes, 0, bytes.size, System.nanoTime()) }
     }
 }
 
@@ -117,7 +117,7 @@ class UsbMidiOutputPort @Inject constructor(@ApplicationContext context: Context
             null
         }
         if (port == null) {
-            runCatching { opened.close() }
+            val _ = runCatching { opened.close() }
         } else {
             connectedDevice = opened
             inputPort = port
@@ -130,8 +130,8 @@ class UsbMidiOutputPort @Inject constructor(@ApplicationContext context: Context
     private fun disconnect() {
         sender.receiver = null
         mutableIsConnected.value = false
-        inputPort?.let { runCatching { it.close() } }
-        connectedDevice?.let { runCatching { it.close() } }
+        val _ = runCatching { inputPort?.close() }
+        val _ = runCatching { connectedDevice?.close() }
         inputPort = null
         connectedDevice = null
     }
