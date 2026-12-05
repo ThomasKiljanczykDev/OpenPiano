@@ -22,6 +22,7 @@ import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
@@ -249,6 +250,10 @@ fun SettingsSlider(
     // Holds the drag position, and the committed value until the store echoes it back.
     var pending by remember(value) { mutableStateOf<Float?>(null) }
     val shownValue = pending?.roundToInt() ?: value
+    val floatRange = valueRange.first.toFloat()..valueRange.last.toFloat()
+    val steps = valueRange.last - valueRange.first - 1
+    val sliderState = remember(steps, floatRange) { SliderState(value.toFloat(), steps, floatRange) }
+    sliderState.value = pending ?: value.toFloat()
 
     Column(
         modifier = modifier
@@ -267,7 +272,7 @@ fun SettingsSlider(
         ) {
             CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 0.dp) {
                 Slider(
-                    value = pending ?: value.toFloat(),
+                    state = sliderState,
                     onValueChange = { pending = it },
                     onValueChangeFinished = {
                         val committed = pending?.roundToInt()
@@ -277,8 +282,6 @@ fun SettingsSlider(
                             onValueChange(committed)
                         }
                     },
-                    valueRange = valueRange.first.toFloat()..valueRange.last.toFloat(),
-                    steps = valueRange.last - valueRange.first - 1,
                     interactionSource = interactionSource,
                     modifier = Modifier.weight(1f),
                     thumb = {
@@ -287,8 +290,8 @@ fun SettingsSlider(
                             interactionSource = interactionSource,
                         )
                     },
-                    track = { sliderState ->
-                        SliderDefaults.Track(sliderState = sliderState, modifier = Modifier.height(12.dp))
+                    track = {
+                        SliderDefaults.Track(sliderState = it, modifier = Modifier.height(12.dp))
                     },
                 )
             }
