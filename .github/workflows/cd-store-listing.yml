@@ -3,7 +3,6 @@ name: Publish store listing
 # Uploads the Play listing (title, descriptions, screenshots, feature graphic, icon) as a draft:
 # nothing ships until "Send for review" in Play Console.
 # fastlane/metadata is the source of truth; this overwrites Console edits.
-# Release notes are cd-release-notes.yml: they need release permission the listing does not.
 # Attaches to the track's highest version code, so the repo version need not be on Play yet.
 
 on:

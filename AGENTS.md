@@ -1,101 +1,133 @@
-# AGENTS.md — OpenPiano
+# AGENTS.md: OpenPiano
 
 ## Repo layout
 
-The Gradle build lives in `android/`, not at the repo root. Run every build command from there:
+The Gradle build is in `android/`, not at the repo root.
+Run every build command from `android/`:
 
 ```
 cd android && ./gradlew <task>
 ```
 
-The repo root holds `AGENTS.md`, `CLAUDE.md` (`@AGENTS.md`), `README.md`, `PLAN.md`, `LICENSE`,
-`NOTICE.md`, `PRIVACY.md`, `.gitignore`, `.github/`, `android/`, `docs/`, `fastlane/` (store metadata, F-Droid-readable),
-and `fdroid/` (fdroiddata recipe). Release process: `docs/RELEASING.md`. The IDE project lives at `android/` too;
-`android/.gitignore` ignores `.idea/` and allowlists the shareable files,
-and a root `.idea/` is ignored outright. `PLAN.md` is the v1 spec; it is authoritative for design decisions.
+The repo root holds these files and folders:
+
+- `AGENTS.md`, `CLAUDE.md` (`@AGENTS.md`), `README.md`, `PLAN.md`, `LICENSE`, `NOTICE.md`, `PRIVACY.md`, `.gitignore`
+- `.github/`, `android/`, `docs/`
+- `fastlane/`: store metadata, readable by F-Droid
+- `fdroid/`: the fdroiddata recipe
+
+The release process is in `docs/RELEASING.md`.
+
+The IDE project is also in `android/`.
+`android/.gitignore` ignores `.idea/` and allowlists the shareable files.
+The root `.gitignore` ignores a root `.idea/`.
+
+`PLAN.md` is the v1 spec.
+It is authoritative for design decisions.
 
 ## Modules
 
 | Module | Contents |
 |---|---|
-| `core:model` | Pure Kotlin. `MidiMessage`, `Note`, `Piano`, `KeyboardLayout`, `KeyLabelMode`. No Android deps |
+| `core:model` | Pure Kotlin. `MidiMessage`, `Note`, `Piano`, `KeyboardLayout`, `KeyLabelMode`. No Android dependencies |
 | `core:common` | Dispatcher qualifiers, `@ApplicationScope`, `allowingThreadDiskReads` StrictMode scoping helper |
 | `core:designsystem` | Theme, color, type, key-color tokens |
 | `core:ui` | Shared composables, `tutorial.TourAnchor` keys for the [Onboard](https://github.com/ThomasKiljanczykDev/Onboard) guided tour |
-| `core:datastore-proto` | `user_preferences.proto` + serializer |
+| `core:datastore-proto` | `user_preferences.proto` and its serializer |
 | `core:data` | `UserPreferencesRepository` over DataStore |
-| `core:audio` | Oboe + TSF + JNI. `AudioEngine` interface, `OboeAudioEngine`, Hilt module, SF3 asset |
-| `core:analytics` | `AnalyticsHelper` interface. No Firebase dependency — see "Product flavors" below |
-| `core:midi` | MIDI I/O support |
+| `core:audio` | Oboe, TSF and JNI. `AudioEngine` interface, `OboeAudioEngine`, Hilt module, SF3 asset |
+| `core:analytics` | `AnalyticsHelper` interface. No Firebase dependency. See [Product flavors](#product-flavors) |
+| `core:midi` | MIDI input and output |
 | `core:testing` | Shared test utilities |
 | `feature:keyboard:impl` | Compose keyboard, `KeyboardViewModel`, navigation |
 | `feature:settings:impl` | Settings screen, `LocaleManager` |
 | `app` | `OpenPianoApplication`, `MainActivity`, NavHost |
-| `baselineprofile` | Startup/key-tap/settings-nav baseline profile generation |
-| `tools:readme-screenshots`, `tools:gplay-screenshots`, `tools:screenshot-mocks` | Screenshot generation tooling, not shipped |
+| `baselineprofile` | Baseline profile generation for startup, key tap and settings navigation |
+| `tools:readme-screenshots`, `tools:gplay-screenshots`, `tools:screenshot-mocks` | Screenshot generation tools. Not shipped |
 
-Dependency direction: `feature` depends on `core`, never the reverse.
-A `core` module must not reference any `feature` module. `app` may depend on both.
+A `feature` module depends on `core`, never the reverse.
+A `core` module must not reference a `feature` module.
+`app` can depend on the two.
 
 ## Product flavors
 
-`app` builds two flavors on the `distribution` dimension,
-both sharing the applicationId `dev.thomas_kiljanczyk.openpiano`:
+`app` builds two flavors on the `distribution` dimension.
+The two flavors share the applicationId `dev.thomas_kiljanczyk.openpiano`.
 
-- `foss` — no Firebase dependency of any kind. Default for local dev and most CI jobs (`assembleFossDebug`, `testFossDebugUnitTest`, ...).
-  Needs an inert stub `app/src/foss/google-services.json` purely to satisfy the Google Services Gradle plugin's per-variant task,
-  which runs unconditionally regardless of which flavor links Firebase.
-- `play` — adds Firebase Analytics (automatic collection only — active users, country, city;
-  no custom events, no advertising ID) and Firebase Crashlytics (crash + NDK native-crash reports,
-  disabled in debug builds). Requires a real `app/src/play/google-services.json` (gitignored,
-  not committed) from your own Firebase project.
+- `foss` has no Firebase dependency.
+  It is the default for local development and most CI jobs (`assembleFossDebug`, `testFossDebugUnitTest`).
+  It needs the inert stub `app/src/foss/google-services.json`.
+  The Google Services Gradle plugin runs its per-variant task for every flavor, and the stub satisfies that task.
+- `play` adds Firebase Analytics and Firebase Crashlytics.
+  Analytics uses automatic collection only: active users, country, and city.
+  It sends no custom events and no advertising ID.
+  Crashlytics sends crash and NDK native-crash reports, and is off in debug builds.
+  `play` needs a real `app/src/play/google-services.json` from your own Firebase project.
+  The file is gitignored.
 
-Flavor-specific code lives under `app/src/play/kotlin/...` and `app/src/foss/kotlin/...`.
-Both provide a Hilt `di/AnalyticsModule.kt` binding `core:analytics`'s `AnalyticsHelper` interface — `play` to a `FirebaseAnalyticsHelper` wrapping `FirebaseAnalytics`,
-`foss` to a `NoOpAnalyticsHelper`. `core:analytics` itself has zero Firebase dependency;
-only `app`'s `play` source set touches the Firebase SDK.
+Flavor-specific code is in `app/src/play/kotlin/...` and `app/src/foss/kotlin/...`.
+Each flavor has a Hilt `di/AnalyticsModule.kt` that binds the `AnalyticsHelper` interface from `core:analytics`:
+
+- `play` binds a `FirebaseAnalyticsHelper` that wraps `FirebaseAnalytics`.
+- `foss` binds a `NoOpAnalyticsHelper`.
+
+`core:analytics` has no Firebase dependency.
+Only the `play` source set of `app` uses the Firebase SDK.
 
 ## Conventions
 
-- General Kotlin/Compose/testing conventions live in `docs/guidelines/`;
-  this file covers OpenPiano-specific and hot-path rules only.
-- **Comments: default to none.** Write one only for a hidden constraint, a workaround,
-  or a non-obvious invariant. No restating identifiers, no section-header comments,
-  no `@param`/`@return` that repeats the parameter name.
-  `comments-house > ExcessiveComment` fails the build above 4 lines — that is a backstop, not the bar.
-- Never write a comment narrating the conversation that produced a change.
-  `style > ForbiddenComment` rejects `as requested`, `per the user`, `phase N`.
-- detekt is the sole Kotlin style gate. ktlint runs inside it (ruleset id `ktlint` in detekt 2.x).
-  No Spotless. No standalone ktlint plugin.
-- **No detekt baseline, ever.** Tune the config or fix the source; never freeze a finding.
-- Release builds are signed only from `android/keystore.properties` or `RELEASE_*` env vars; never commit a keystore.
-- Commit messages follow Conventional Commits v1.0.0. Scope optional.
-- Never disable a quality gate without a one-line reason stating why.
+- General Kotlin, Compose and testing conventions are in `docs/guidelines/`.
+  This file covers the OpenPiano rules and the hot-path rules.
+- Write a comment only for a hidden constraint, a workaround, or a non-obvious invariant.
+  The default is no comment.
+  A comment does not restate an identifier, does not head a section,
+  and has no `@param` or `@return` that repeats the parameter name.
+- Write comments that describe the code.
+  `style > ForbiddenComment` rejects `as requested`, `per the user` and `phase N`,
+  because a comment must not narrate the conversation that produced the change.
+- detekt is the only Kotlin style gate.
+  ktlint runs inside detekt, as the ruleset `ktlint` in detekt 2.x.
+  The build has no Spotless and no standalone ktlint plugin.
+- Fix the source or tune the config for each detekt finding.
+  The build has no detekt baseline, and must never get one.
+- Release builds get their signing key from `android/keystore.properties` or the `RELEASE_*` environment variables.
+  Never commit a keystore.
+- Commit messages obey Conventional Commits v1.0.0.
+  The scope is optional.
+- When you turn off a quality gate, add a one-line reason.
 - Never force-push `main`.
+- Release only through `release-android.yml` in GitHub Actions.
+  Never run `fastlane supply` against Play from a workstation.
+  Start a run with `dry_run` off only after the user says to.
 
-## Hot path — `core:audio`
+## Hot path: `core:audio`
 
-These rules are non-negotiable; violating them costs latency or produces glitches that no test will catch.
+These rules are mandatory.
+A violation causes latency or audio glitches that no test detects.
 
-- Nothing inside `onAudioReady` may allocate, take a lock, sleep, or do I/O.
-  That includes anything that transitively does so.
-- Every `tsf_*` call happens on the audio thread, inside `onAudioReady`, after draining the event queue.
-  TSF is then touched by exactly one thread and needs no mutex.
-- The event queue is single-producer/single-consumer: UI thread writes, audio thread reads.
-  Fixed power-of-two capacity. Full queue drops the event and bumps a counter; it never blocks.
-- `AudioEngine.noteOn` / `noteOff` are synchronous JNI calls that only enqueue.
-  The Compose pointer handler calls them **directly** — never through a coroutine, a `Flow`, or a ViewModel.
+- Code inside `onAudioReady` must not allocate, take a lock, sleep, or do I/O.
+  This rule includes everything that `onAudioReady` calls, directly or indirectly.
+- Every `tsf_*` call runs on the audio thread, inside `onAudioReady`, after the event queue is empty.
+  Thus exactly one thread uses TSF, and TSF needs no mutex.
+- The event queue is single-producer, single-consumer.
+  The UI thread writes, and the audio thread reads.
+  The capacity is fixed and a power of two.
+  When the queue is full, it drops the event and increments a counter.
+  It never blocks.
+- `AudioEngine.noteOn` and `AudioEngine.noteOff` are synchronous JNI calls that only put an event in the queue.
+  The Compose pointer handler calls them **directly**, never through a coroutine, a `Flow`, or a ViewModel.
   A dispatcher hop or a recomposition in the touch-to-sound path is a bug.
-- SoundFont loading (file I/O, Vorbis decode) happens on a background thread with the stream stopped.
+- SoundFont loading (file I/O, Vorbis decode) runs on a background thread while the stream is stopped.
 
 ## C++ style
 
-`core/audio/src/main/cpp` is outside detekt.
-It is formatted with clang-format using `android/.clang-format`: LLVM base, 4-space indent,
-100-column limit, pointer alignment left.
+detekt does not cover `core/audio/src/main/cpp`.
+clang-format formats that folder with `android/.clang-format`:
+LLVM base, 4-space indent, 100-column limit, left pointer alignment.
 
-`core/audio/src/main/cpp/third_party/` is excluded from formatting and must stay byte-identical to upstream.
-Record the upstream commit rather than editing a vendored file.
+clang-format skips `core/audio/src/main/cpp/third_party/`.
+Files in that folder must stay byte-identical to upstream.
+Record the upstream commit, and do not edit a vendored file.
 
 ## Verification
 
@@ -103,6 +135,6 @@ Record the upstream commit rather than editing a vendored file.
 cd android && ./gradlew assembleFossDebug testFossDebugUnitTest :core:model:test detekt lint
 ```
 
-`:app` has two flavors (see "Product flavors" above),
-so unqualified `build`/`test`/`lint`/`detekt` tasks now assemble/check both — the flavor-qualified form above is the fast local loop.
-Both must pass before a change is considered done.
+`:app` has two flavors, so the unqualified `build`, `test`, `lint` and `detekt` tasks build and check the two flavors.
+The flavor-qualified command above is the fast local loop.
+A change is done only when the checks pass for the two flavors.
