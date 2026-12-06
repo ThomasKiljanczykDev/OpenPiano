@@ -4,7 +4,7 @@ name: Publish store listing
 # nothing ships until "Send for review" in Play Console.
 # fastlane/metadata is the source of truth; this overwrites Console edits.
 # Release notes are cd-release-notes.yml: they need release permission the listing does not.
-# No --version_code: supply attaches the edit to the track's latest release, so the repo version need not be on Play yet.
+# Attaches to the track's highest version code, so the repo version need not be on Play yet.
 
 on:
   workflow_dispatch:
@@ -16,7 +16,7 @@ on:
       track:
         description: "Track holding the release to attach the edit to"
         type: choice
-        default: internal
+        default: alpha
         options: [internal, alpha, beta, production]
 
 permissions:
@@ -89,6 +89,27 @@ jobs:
           workload_identity_provider: ${{ vars.GCP_WI_PROVIDER }}
           service_account: ${{ vars.GCP_PLAY_SA }}
           create_credentials_file: true
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/androidpublisher
+
+      # supply fails when the track holds several releases (live + draft): pin the highest version code.
+      - name: Find the latest release on the track
+        id: release
+        env:
+          API: https://androidpublisher.googleapis.com/androidpublisher/v3/applications/dev.thomas_kiljanczyk.openpiano
+          AUTH: "Authorization: Bearer ${{ steps.auth.outputs.access_token }}"
+          TRACK: ${{ inputs.track }}
+        run: |
+          set -euo pipefail
+          edit=$(curl -fsS -X POST -H "$AUTH" "$API/edits" | jq -r .id)
+          version_code=$(curl -fsS -H "$AUTH" "$API/edits/${edit}/tracks/${TRACK}" \
+            | jq -r '[.releases[]?.versionCodes[]? | tonumber] | max // empty')
+          curl -fsS -X DELETE -H "$AUTH" "$API/edits/${edit}" > /dev/null
+          if [ -z "$version_code" ]; then
+            echo "::error::The ${TRACK} track has no release."
+            exit 1
+          fi
+          echo "version_code=${version_code}" >> "$GITHUB_OUTPUT"
 
       - name: Upload listing to Play
         working-directory: fastlane
@@ -101,6 +122,7 @@ jobs:
             --metadata_path metadata/android \
             --json_key '${{ steps.auth.outputs.credentials_file_path }}' \
             --track '${{ inputs.track }}' \
+            --version_code '${{ steps.release.outputs.version_code }}' \
             --skip_upload_changelogs \
             --skip_upload_apk --skip_upload_aab \
             --changes_not_sent_for_review \
