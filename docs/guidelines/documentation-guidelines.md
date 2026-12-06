@@ -1,10 +1,9 @@
 # Documentation guidelines
 
-- **Docs as code.** Update the relevant doc in the same commit/PR as the code change it describes,
-  not as a follow-up.
-- **Links.** Use relative Markdown links between docs in this repo (e.g. `../AGENTS.md`),
-  so they resolve the same on GitHub and locally.
-- **Diagrams.**
-  Prefer a Mermaid code block over a static image for architecture or flow diagrams — it stays diffable and doesn't rot as a stale screenshot.
+- **Docs as code.** Update a doc in the same commit or PR as the code change that it describes.
+- **Links.** Use relative Markdown links between docs in this repository, for example `../AGENTS.md`.
+  Relative links resolve the same on GitHub and locally.
+- **Diagrams.** Use a Mermaid code block for an architecture or flow diagram, not a static image.
+  A Mermaid block shows changes in a diff and does not go stale like a screenshot.
 - **Language.** English only.
-- **Filenames.** kebab-case, e.g. `kotlin-android.md`.
+- **Filenames.** Use kebab-case, for example `kotlin-android.md`.

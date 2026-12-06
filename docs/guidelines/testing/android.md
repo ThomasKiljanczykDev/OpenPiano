@@ -1,28 +1,36 @@
 # Testing
 
-## Philosophy
+## Approach
 
-Prefer black-box, behavior-level tests over ones that assert on implementation details.
-Test what a module promises (inputs/outputs, emitted MIDI events, layout geometry),
-not how it gets there — that leaves room to refactor internals without rewriting the test suite.
+Write black-box tests at the behavior level, not tests that assert implementation details.
+Test what a module promises, for example inputs and outputs, emitted MIDI events, and layout geometry.
+You can then change the internals without a rewrite of the tests.
 
 ## JVM unit tests
 
-`core:model` is pure Kotlin with no Android dependency,
-so it's tested with fast JVM unit tests (`src/test`) — see `core/model/src/test/kotlin/.../{NoteTest,PianoTest,KeyboardLayoutTest,MidiMessageTest}.kt`.
-Other pure-Kotlin/JVM-testable logic (e.g. `core:midi`, `core:data`) follows the same pattern.
+`core:model` is pure Kotlin with no Android dependency.
+Its tests are JVM unit tests under `src/test`, for example `NoteTest`, `PianoTest`, `KeyboardLayoutTest`,
+and `MidiMessageTest` in `core/model/src/test/kotlin/dev/thomas_kiljanczyk/openpiano/core/model/`.
+Other logic that runs on the JVM uses the same pattern,
+for example `MidiSenderTest` in `core:midi` and `UserPreferencesRepositoryImplTest` in `core:data`.
 
-## `core:audio` hot path is exempt
+## `core:audio` hot path
 
-The code inside `onAudioReady` (see AGENTS.md's hot-path rules) can't allocate, lock,
-or do I/O — which rules out most unit-testing techniques for it directly.
-It's verified manually and via instrumented smoke checks instead (see `core/audio/src/androidTest` and `NativeQueueSelfTest`/`NativeSynthProbeTest`),
-not unit tests of the JNI/audio-thread code itself.
+The code in `onAudioReady` must not allocate, take a lock, or do I/O (see the hot-path rules in `AGENTS.md`).
+These limits prevent most unit-test techniques for that code.
+Manual checks and instrumented smoke tests verify it,
+for example `NativeQueueSelfTestTest` and `NativeSynthProbeTest` in `core/audio/src/androidTest`.
+No unit test covers the JNI or audio-thread code directly.
 
 ## Compose UI tests
 
-Instrumented UI tests live under a module's `src/androidTest`, using `androidx.compose.ui.test.junit4.v2.createComposeRule`,
-`Modifier.testTag` + `onNodeWithTag`/`performTouchInput` to drive interaction,
-and a fake collaborator (e.g.
-`core:testing`'s `FakeAudioEngine`) instead of the real `AudioEngine` to assert which notes fired without touching real audio hardware.
-See `feature/keyboard/impl/src/androidTest/kotlin/.../PianoKeyboardTouchTest.kt` for the pattern.
+Instrumented UI tests are in the `src/androidTest` folder of a module.
+They use these parts:
+
+- `androidx.compose.ui.test.junit4.v2.createComposeRule` for the test rule.
+- `Modifier.testTag` with `onNodeWithTag` and `performTouchInput` to drive the UI.
+- A fake collaborator instead of the real `AudioEngine`, for example `FakeAudioEngine` from `core:testing`.
+  The fake records which notes fired, without real audio hardware.
+
+`feature/keyboard/impl/src/androidTest/kotlin/dev/thomas_kiljanczyk/openpiano/feature/keyboard/impl/PianoKeyboardTouchTest.kt`
+shows the pattern.

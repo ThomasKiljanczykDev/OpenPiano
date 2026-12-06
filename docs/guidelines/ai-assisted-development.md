@@ -1,25 +1,26 @@
 # AI-assisted development
 
-OpenPiano is a solo hobby project with no backend, no user accounts,
-and no cloud infrastructure — these rules are scoped to what actually exists here: a Gradle/Android build,
-a signed release artifact, and a vendored soundfont with its own license.
+OpenPiano has no backend, no user accounts, and no cloud infrastructure.
+These rules cover what exists: a Gradle and Android build, signed release artifacts,
+and a vendored sound bank with its own license.
 
 ## Never
 
-- Commit a signing keystore or `keystore.properties`, if/when they exist.
+- Commit a signing keystore or `android/keystore.properties`.
 - Commit `local.properties`.
-- Disable a quality gate (detekt, lint, a test) without a one-line reason stating why — see `AGENTS.md`.
-- Add a detekt baseline. `AGENTS.md` already forbids this outright: tune the config or fix the source.
+- Disable a quality gate (detekt, lint, or a test) without a one-line reason. `AGENTS.md` states the same rule.
+- Add a detekt baseline. Tune the detekt config or fix the source.
 
 ## Ask first
 
-- Force-pushing any branch.
-- Changing files under `.github/` (CI workflows).
-- Adding a new dependency to the version catalog.
-- Changing the SF3 soundfont asset or its licensing metadata (see PLAN.md §2.6 — the bundled Salamander Grand Piano sample is CC BY 3.0 and requires attribution).
+- Force-push any branch.
+- Change a file under `.github/`.
+- Add a dependency to the version catalog.
+- Change the SF3 sound bank or its license metadata.
+  The bundled Salamander Grand Piano sample is CC BY 3.0 and needs attribution (`PLAN.md` §2.6).
 
 ## Always
 
-- Follow Conventional Commits v1.0.0 for commit messages.
-- Run `cd android && ./gradlew build detekt lint` before claiming a change is done.
-- Prefer editing an existing file over creating a new one.
+- Write commit messages in Conventional Commits v1.0.0.
+- Before you report a change as done, run the verification command in `AGENTS.md`.
+- Edit an existing file in preference to a new file.
