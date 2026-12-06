@@ -1,19 +1,27 @@
 name: Release (Android)
 
+# Draft Play release of the play bundle, then tag and GitHub release.
+# Nothing reaches users until the draft is rolled out in Play Console. See docs/RELEASING.md.
+
 on:
   workflow_dispatch:
     inputs:
       dry_run:
-        description: "Build and sign, but do not tag or publish a GitHub release"
+        description: "Validate only: builds and signs, runs the whole Play edit, then discards it; no tag"
         type: boolean
         default: true
+      track:
+        description: "Play track that receives the new draft release"
+        type: choice
+        default: alpha
+        options: [alpha, internal, beta, production]
       prerelease:
         description: "Mark the GitHub release as a prerelease"
         type: boolean
         default: false
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: release-android
@@ -24,42 +32,100 @@ defaults:
     working-directory: android
 
 jobs:
-  release:
+  version:
+    name: Resolve version
     runs-on: ubuntu-latest
-    environment: production
+    timeout-minutes: 10
+    outputs:
+      version: ${{ steps.app_version.outputs.version }}
+      version_code: ${{ steps.app_version.outputs.version_code }}
+      tag: ${{ steps.tag.outputs.tag }}
     steps:
+      - name: Require main
+        if: github.ref != 'refs/heads/main'
+        working-directory: .
+        run: |
+          echo "::error::Releases run from main only, not ${GITHUB_REF}."
+          exit 1
+
       - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
 
       - name: Read app version
         id: app_version
         uses: ./.github/actions/app-version
 
-      - name: Resolve version
-        id: version
+      - name: Require an unreleased version
+        id: tag
         working-directory: .
+        env:
+          VERSION: ${{ steps.app_version.outputs.version }}
+          VERSION_CODE: ${{ steps.app_version.outputs.version_code }}
         run: |
           set -euo pipefail
-          version="${{ steps.app_version.outputs.version }}"
-          version_code="${{ steps.app_version.outputs.version_code }}"
-          tag="v${version}"
-
-          if git rev-parse -q --verify "refs/tags/${tag}" >/dev/null; then
+          tag="v${VERSION}"
+          if git ls-remote --exit-code --tags origin "refs/tags/${tag}" >/dev/null; then
             echo "::error::Tag ${tag} already exists. Bump AppVersion.kt before releasing."
             exit 1
           fi
+          echo "tag=${tag}" >> "$GITHUB_OUTPUT"
+          echo "Releasing ${tag} (versionCode ${VERSION_CODE})"
 
-          {
-            echo "version=${version}"
-            echo "version_code=${version_code}"
-            echo "tag=${tag}"
-          } >> "$GITHUB_OUTPUT"
-          echo "Releasing ${tag} (versionCode ${version_code})"
+  changelogs:
+    name: Release notes
+    needs: version
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: Validate changelogs
+        working-directory: .
+        run: python3 fastlane/validate_metadata.py --version-code '${{ needs.version.outputs.version_code }}'
+
+  detekt:
+    name: Detekt
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/android-setup
+      - name: Detekt
+        run: ./gradlew detekt --stacktrace
+
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/android-setup
+      - name: Lint
+        run: ./gradlew lint --stacktrace
+
+  unit-tests:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/android-setup
+      - name: Run JVM unit tests
+        run: ./gradlew testFossDebugUnitTest testPlayDebugUnitTest :core:model:test --stacktrace
+
+  build:
+    name: Build signed release
+    needs: version
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    # Holds the signing key. Deploys from main only.
+    environment: release-build
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
 
       - uses: ./.github/actions/android-setup
 
-      # RUNNER_TEMP keeps the keystore out of the workspace and uploaded artifacts.
+      # RUNNER_TEMP keeps the keystore out of the workspace and artifacts.
       - name: Decode signing keystore
         env:
           RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
@@ -74,6 +140,7 @@ jobs:
           chmod 600 "${keystore}"
           echo "RELEASE_KEYSTORE_PATH=${keystore}" >> "$GITHUB_ENV"
 
+      # Replaces the android-setup stub.
       - name: Write play Firebase configuration
         env:
           PLAY_GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.PLAY_GOOGLE_SERVICES_JSON_BASE64 }}
@@ -85,15 +152,12 @@ jobs:
           fi
           printf '%s' "${PLAY_GOOGLE_SERVICES_JSON_BASE64}" | base64 -d > app/src/play/google-services.json
 
-      - name: Verify
-        run: ./gradlew detekt lint testFossDebugUnitTest testPlayDebugUnitTest :core:model:test
-
       - name: Assemble signed release artifacts
         env:
           RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
           RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
           RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
-        run: ./gradlew assembleFossRelease assemblePlayRelease bundleFossRelease bundlePlayRelease
+        run: ./gradlew --stacktrace assembleFossRelease assemblePlayRelease bundleFossRelease bundlePlayRelease
 
       - name: Verify signatures
         run: |
@@ -130,16 +194,15 @@ jobs:
         id: artifacts
         run: |
           set -euo pipefail
-          version="${{ steps.version.outputs.version }}"
           out="${RUNNER_TEMP}/artifacts"
           mkdir -p "${out}"
-          # Symbols deobfuscate reported stack traces; foss builds have no Crashlytics.
+          # foss has no Crashlytics: its symbols zip is the only way to decode a reported stack trace.
           for flavor in foss play; do
             cp "app/build/outputs/apk/${flavor}/release/app-${flavor}-release.apk" \
-              "${out}/OpenPiano-${version}-${flavor}.apk"
+              "${out}/OpenPiano-${VERSION}-${flavor}.apk"
             cp "app/build/outputs/bundle/${flavor}Release/app-${flavor}-release.aab" \
-              "${out}/OpenPiano-${version}-${flavor}.aab"
-            zip -j "${out}/OpenPiano-${version}-${flavor}-symbols.zip" \
+              "${out}/OpenPiano-${VERSION}-${flavor}.aab"
+            zip -j "${out}/OpenPiano-${VERSION}-${flavor}-symbols.zip" \
               "app/build/outputs/mapping/${flavor}Release/mapping.txt" \
               "app/build/outputs/native-debug-symbols/${flavor}Release/native-debug-symbols.zip"
           done
@@ -149,30 +212,139 @@ jobs:
       - name: Upload artifacts
         uses: actions/upload-artifact@v7
         with:
-          name: release-artifacts-${{ steps.version.outputs.version }}
+          name: release-artifacts-${{ needs.version.outputs.version }}
           path: ${{ steps.artifacts.outputs.dir }}
           if-no-files-found: error
 
+      - name: Remove signing material
+        if: always()
+        run: rm -f "${RUNNER_TEMP}/openpiano-release.jks" app/src/play/google-services.json
+
+  play:
+    name: Create Play release
+    needs: [version, changelogs, detekt, lint, unit-tests, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: production
+    # Shared with cd-store-listing.yml: two concurrent Play edits conflict on commit.
+    concurrency:
+      group: play-edit
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Download artifacts
+        uses: actions/download-artifact@v8
+        with:
+          name: release-artifacts-${{ needs.version.outputs.version }}
+          path: ${{ runner.temp }}/artifacts
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          working-directory: fastlane
+          bundler-cache: true
+
+      - name: Check Google Cloud configuration
+        working-directory: .
+        run: |
+          missing=
+          [ -n '${{ vars.GCP_WI_PROVIDER }}' ] || missing="$missing GCP_WI_PROVIDER"
+          [ -n '${{ vars.GCP_PLAY_RELEASE_SA }}' ] || missing="$missing GCP_PLAY_RELEASE_SA"
+          if [ -n "$missing" ]; then
+            echo "::error::Missing variable(s):$missing. See docs/RELEASING.md."
+            exit 1
+          fi
+
+      - name: Authenticate to Google Cloud
+        id: auth
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.GCP_WI_PROVIDER }}
+          service_account: ${{ vars.GCP_PLAY_RELEASE_SA }}
+          create_credentials_file: true
+
+      # The bundle carries its R8 mapping and native symbols, so Play needs no separate upload.
+      # supply reads the release notes from changelogs/<versionCode>.txt.
+      - name: Upload to Play
+        working-directory: fastlane
+        timeout-minutes: 20
+        env:
+          SUPPLY_UPLOAD_MAX_RETRIES: "5"
+          ARTIFACTS: ${{ runner.temp }}/artifacts
+        run: |
+          exec bundle exec fastlane supply \
+            --package_name dev.thomas_kiljanczyk.openpiano \
+            --metadata_path metadata/android \
+            --json_key '${{ steps.auth.outputs.credentials_file_path }}' \
+            --track '${{ inputs.track }}' \
+            --release_status draft \
+            --version_name "${VERSION}" \
+            --aab "${ARTIFACTS}/OpenPiano-${VERSION}-play.aab" \
+            --skip_upload_apk \
+            --skip_upload_metadata --skip_upload_images --skip_upload_screenshots \
+            --changes_not_sent_for_review \
+            ${{ inputs.dry_run && '--validate_only' || ' ' }}
+
+      - name: Summarise
+        working-directory: .
+        run: |
+          {
+            if [ '${{ inputs.dry_run }}' = 'true' ]; then
+              echo '## Dry run: nothing was written to Play'
+            else
+              echo "## Draft release ${VERSION} created on the ${{ inputs.track }} track"
+              echo
+              echo 'Roll it out in Play Console: Test and release > the track > Edit release.'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  github-release:
+    name: Tag and GitHub release
+    needs: [version, play]
+    if: ${{ !inputs.dry_run }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: github-release
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      VERSION_CODE: ${{ needs.version.outputs.version_code }}
+      TAG: ${{ needs.version.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Download artifacts
+        uses: actions/download-artifact@v8
+        with:
+          name: release-artifacts-${{ needs.version.outputs.version }}
+          path: ${{ runner.temp }}/artifacts
+
       - name: Tag and publish release
-        if: ${{ !inputs.dry_run }}
         working-directory: .
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PRERELEASE: ${{ inputs.prerelease }}
         run: |
           set -euo pipefail
-          tag="${{ steps.version.outputs.tag }}"
+          notes="${RUNNER_TEMP}/notes.md"
+          {
+            cat "fastlane/metadata/android/en-US/changelogs/${VERSION_CODE}.txt"
+            echo
+          } > "${notes}"
+
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git tag -a "${tag}" -m "OpenPiano ${tag}"
-          git push origin "${tag}"
+          git tag -a "${TAG}" -m "OpenPiano ${TAG}"
+          git push origin "${TAG}"
 
-          args=(--title "OpenPiano ${tag}" --generate-notes)
-          if [ "${{ inputs.prerelease }}" = "true" ]; then
+          args=(--title "OpenPiano ${TAG}" --notes-file "${notes}" --generate-notes --verify-tag)
+          if [ "${PRERELEASE}" = "true" ]; then
             args+=(--prerelease)
           fi
-          gh release create "${tag}" "${{ steps.artifacts.outputs.dir }}"/* "${args[@]}"
-
-      - name: Remove signing material
-        if: always()
-        run: |
-          rm -f "${RUNNER_TEMP}/openpiano-release.jks" app/src/play/google-services.json
+          gh release create "${TAG}" "${RUNNER_TEMP}"/artifacts/* "${args[@]}"

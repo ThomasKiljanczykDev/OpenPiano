@@ -12,36 +12,40 @@
 
 # OpenPiano
 
-An open source touchscreen piano keyboard app with low-latency sound and USB MIDI output,
-so it can also drive external gear or a DAW.
+OpenPiano is an open source touchscreen piano keyboard app with low-latency sound.
+Its USB MIDI output can also drive external gear or a DAW.
 
-No ads, no in-app purchases, no account.
-It exists because every "free" piano app I tried interrupted playing with full-screen ads.
+OpenPiano has no ads, no in-app purchases, and no account.
+I wrote OpenPiano because every "free" piano app that I tried interrupted play with full-screen ads.
 
 ## Not affiliated
 
-This project is unrelated to these other "OpenPiano" projects:
+OpenPiano has no relation to these other "OpenPiano" projects:
+
 - [OpenPiano — Virtual Piano for Windows](https://sourceforge.net/projects/openpiano/) (Justagwas)
 - [OpenPiano JUCE piano engine](https://github.com/michele-perrone/OpenPiano) (michele-perrone)
 
 ## Overview
 
-See the [Android app](android) for build instructions, the module map, and screenshots.
+The [Android app README](android) has the build instructions, the features, and the screenshots.
 
 ## Privacy
 
-The Play Store build (`play` flavor) uses Firebase Analytics for aggregate usage metrics (active users, country,
-city) via Firebase's automatic collection only — no custom events,
-no advertising ID collection — and Firebase Crashlytics for crash reports (disabled in debug builds).
-The `foss` flavor, used everywhere else, has neither.
+The Play Store build (`play` flavor) uses two Firebase services:
 
-The full policy is in [PRIVACY.md](PRIVACY.md).
+- Firebase Analytics for aggregate usage metrics (active users, country, city).
+  It uses automatic collection only, with no custom events and no advertising ID.
+- Firebase Crashlytics for crash reports. Debug builds do not send crash reports.
+
+The `foss` flavor has no Firebase service. All other builds use the `foss` flavor.
+
+[PRIVACY.md](PRIVACY.md) has the full policy.
 
 ## Releasing
 
-[docs/RELEASING.md](docs/RELEASING.md) is the release runbook,
-covering the version bump, the signing keystore and the GitHub Actions release workflow.
-Store listing text and images live under [fastlane/metadata](fastlane/metadata).
+[docs/RELEASING.md](docs/RELEASING.md) is the release runbook.
+It covers the version bump, the signing keystore, and the GitHub Actions release workflow.
+The store listing text and images are in [fastlane/metadata](fastlane/metadata).
 
 ## Support
 
@@ -49,13 +53,14 @@ If OpenPiano is useful to you, you can [buy me a coffee](https://buymeacoffee.co
 
 ## License
 
-OpenPiano is licensed under the GNU General Public License v3.0 or later — see [LICENSE](LICENSE).
-Third-party components and their licenses are listed in [NOTICE.md](NOTICE.md).
+OpenPiano is licensed under the GNU General Public License v3.0 or later. See [LICENSE](LICENSE).
+[NOTICE.md](NOTICE.md) lists the third-party components and their licenses.
 
 ## Attribution
 
-The bundled sound bank `android/core/audio/src/main/assets/piano.sf3` is derived from "Salamander Grand Piano V3" by Alexander Holm,
-licensed under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
+The bundled sound bank `android/core/audio/src/main/assets/piano.sf3` comes from "Salamander Grand Piano V3"
+by Alexander Holm, licensed under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
 
-Full provenance, including the conversion steps and the upstream license text, is recorded in `android/core/audio/src/main/assets/LICENSE.txt`.
-The scripts that produce the SF3 from the upstream source live in `android/tools/soundfont/`.
+`android/core/audio/src/main/assets/LICENSE.txt` records the full provenance,
+the conversion steps, and the upstream license text.
+The scripts in `android/tools/soundfont/` produce the SF3 from the upstream source.

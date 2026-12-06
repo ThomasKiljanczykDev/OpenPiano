@@ -1,68 +1,121 @@
 # Releasing OpenPiano
 
-## Release steps
+[`release-android.yml`](../.github/workflows/release-android.yml) builds and signs the two flavors,
+creates a draft release of the `play` bundle on a Play track, and then publishes a tagged GitHub release.
+No user gets the release until you roll out the draft in Play Console.
 
-1. Bump `MAJOR`/`MINOR`/`PATCH` in `android/build-logic/convention/src/main/kotlin/dev/thomas_kiljanczyk/openpiano/buildlogic/AppVersion.kt`.
-   `versionCode = MAJOR * 1000000 + MINOR * 1000 + PATCH`;
-   `1.0.1` is `1000001`. `1.0.0` shipped as `10000` under the previous `MAJOR * 10000 + MINOR * 100 + PATCH` scheme.
-2. Add `fastlane/metadata/android/<locale>/changelogs/<versionCode>.txt` for every locale,
-   at most 500 characters.
-3. Verify locally:
+## Release a version
+
+1. Bump `MAJOR`, `MINOR`, or `PATCH` in
+   [`AppVersion.kt`](../android/build-logic/convention/src/main/kotlin/dev/thomas_kiljanczyk/openpiano/buildlogic/AppVersion.kt).
+2. Add `fastlane/metadata/android/<locale>/changelogs/<versionCode>.txt` to every locale.
+   Each file has at most 500 characters.
+3. Check the release notes and the build:
 
    ```
    python3 fastlane/validate_metadata.py --version-code <versionCode>
    cd android && ./gradlew assembleFossDebug testFossDebugUnitTest :core:model:test detekt lint
    ```
 
-4. Push, then run `Release (Android)` (`gh workflow run release-android.yml`) with `dry_run` on.
-   Inspect the `release-artifacts-<version>` artifact.
-5. Re-run with `dry_run` off.
-   The workflow tags `v<version>` and creates the GitHub release.
-6. Upload `OpenPiano-<version>-play.aab` from the GitHub release to Play Console.
+4. Merge the two changes to `main` in one pull request.
+5. In Actions, run **Release (Android)** on `main` with `dry_run` on.
+   Alternatively, run `gh workflow run release-android.yml`.
+6. Approve the `production` deployment of the `play` job.
+7. When the run is green, inspect the `release-artifacts-<version>` artifact.
+8. Run the workflow again with `dry_run` off, and approve the `play` job.
+9. In Play Console, open the track, review the draft release, and roll it out.
+
+`versionCode` is `MAJOR * 1000000 + MINOR * 1000 + PATCH`.
+For `1.0.1`, the value is `1000001`.
+`1.0.0` shipped as `10000`, under the earlier scheme `MAJOR * 10000 + MINOR * 100 + PATCH`.
+The `version` job prints the version code.
+
+## Pipeline
+
+| Stage | Jobs | Environment |
+|---|---|---|
+| 1 | `version`, `changelogs`, `detekt`, `lint`, `unit-tests`, `build` | `release-build` for `build` |
+| 2 | `play`: `supply` creates a draft release with the `play` bundle and the release notes | `production` |
+| 3 | `github-release`: tag `v<version>` and a GitHub release with 6 files | `github-release` |
+
+- `version` fails when the run is not on `main`, or when the tag `v<version>` exists.
+- `changelogs` fails when a locale has no `changelogs/<versionCode>.txt`.
+- `build` signs with the release keystore.
+  It fails when an APK or AAB is unsigned or carries the debug certificate.
+  It uploads `OpenPiano-<version>-{foss,play}.{apk,aab}` and `OpenPiano-<version>-{foss,play}-symbols.zip`.
+- `play` waits for the approval of a `production` reviewer.
+  With `dry_run` on, `play` runs `supply --validate_only`: Play validates the edit, then discards it.
+- With `dry_run` on, `github-release` does not run.
+- The body of the GitHub release is the en-US release notes,
+  followed by the notes that GitHub generates from the merged pull requests.
+  The release is a prerelease only when you set the `prerelease` input.
+- F-Droid builds from the `v<version>` tag.
+  `github-release` runs after `play`, so a rejected Play upload leaves no tag.
+
+`play` replaces an older draft on the same track with the new draft.
+A published release stays live until you roll out the new draft.
+
+### Inputs
+
+| Input | Default | Effect |
+|---|---|---|
+| `dry_run` | on | Builds and signs, validates the Play edit, and discards the edit. No tag, no GitHub release |
+| `track` | `alpha` | Play track that receives the draft: `alpha`, `internal`, `beta`, or `production` |
+| `prerelease` | off | Marks the GitHub release as a prerelease |
 
 ## Workflows
 
 | Workflow | Trigger | Effect |
 |---|---|---|
-| `ci-android.yml` | push to `main`, pull request | lint, detekt, metadata validation, both flavors, unit and instrumented tests |
-| `release-android.yml` | manual | quality gates, signed APK and AAB per flavor, per-flavor symbols zips, tag, GitHub release |
-| `cd-store-listing.yml` | manual | renders screenshots, uploads title, descriptions and images to Play as a draft |
-| `cd-release-notes.yml` | manual | uploads the version's changelogs to Play as a draft |
-| `cd-baseline-profile.yml` | manual | regenerates the baseline profile, opens a PR when it changed |
-| `cd-privacy-policy.yml` | push to `main` touching `PRIVACY.md` | publishes `PRIVACY.md` to GitHub Pages at `/privacy/` |
+| `ci-android.yml` | push to `main`, pull request | lint, detekt, metadata validation, the two flavors, unit and instrumented tests |
+| `release-android.yml` | manual | quality gates, signed APK and AAB per flavor, symbols zip per flavor, draft Play release, tag, GitHub release |
+| `cd-store-listing.yml` | manual | renders screenshots, uploads the title, descriptions and images to Play as a draft |
+| `cd-baseline-profile.yml` | manual | regenerates the baseline profile, opens a pull request when the profile changes |
+| `cd-privacy-policy.yml` | push to `main` that changes `PRIVACY.md` | publishes `PRIVACY.md` to GitHub Pages at `/privacy/` |
 
-`release-android.yml` resolves the tag from `AppVersion.kt` and fails if it exists.
-It fails when any APK or AAB is unsigned or carries the debug certificate.
-Release notes are generated by `gh release create --generate-notes`.
-Per-version store text lives in the fastlane `changelogs/` files.
+The store text is in `fastlane/metadata`.
+`release-android.yml` and `cd-store-listing.yml` overwrite edits made in Play Console.
+Change the text in the repository, not in Play Console.
 
-Both Play workflows read `fastlane/metadata` and overwrite Play Console edits,
-so change the text in the repository, not the Console.
-`cd-store-listing.yml` uploads the title, descriptions and images — rarely, as the listing changes.
-`cd-release-notes.yml` uploads `changelogs/<versionCode>.txt` — once per release.
-They are split because release notes need the service account's release permission,
-which the listing does not.
-`track` selects the track holding the release the edit attaches to;
-supply needs one even for a listing-only edit.
-`cd-store-listing.yml` attaches to the track's latest release, so the repository version need not be on Play yet.
-`cd-release-notes.yml` attaches to the repository's `versionCode`, which must already be on that track.
-`dry_run` (default on) has Play validate, then discard the edit.
-Nothing ships until "Send for review" in Play Console.
+`cd-store-listing.yml` uploads the title, descriptions and images when the listing changes.
+It attaches the edit to the release with the highest version code on the `track` input.
+`supply` needs a release even for a listing-only edit.
+The repository version does not have to be on Play.
+`dry_run` (default on) has Play validate the edit, then discard it.
+Nothing ships until you click "Send for review" in Play Console.
+
+`play` in `release-android.yml` and `cd-store-listing.yml` share the `play-edit` concurrency group,
+because two concurrent Play edits conflict on commit.
+
+## Failures
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| `Releases run from main only` | The run is on a different branch. | Run the workflow on `main`. |
+| `Tag vX already exists` | The version is released. | Bump `AppVersion.kt`. |
+| `<locale>: missing changelogs/<code>.txt` | A locale has no release notes. | Add the file to that locale. |
+| `RELEASE_KEYSTORE_BASE64 is not set` | The `release-build` secrets are missing. | Add the secrets from [GitHub](#github). |
+| `Missing variable(s): GCP_PLAY_RELEASE_SA` | The repository variable is missing. | Add the variable from [GitHub](#github). |
+| `403` from Play in `play` | The service account has no release permission, or the invitation is not active yet. | Check Play Console > Users and permissions. The invitation can take up to a day. |
+| `APK specifies a version code that has already been used` | Play keeps every version code it receives, also from a deleted draft. A dry run does not use a version code. | Bump `PATCH` in `AppVersion.kt` and add the new `changelogs/<code>.txt` files. |
+| `play` succeeds, `github-release` fails | The draft release exists in Play, the tag does not. | Re-run the failed job only. |
+| `The <track> track has no release` in `cd-store-listing.yml` | The track holds no release to attach the listing to. | Select a track that holds a release. |
+| `Unable to strip` in the `build` log | A module uses an NDK that cannot strip the native libraries. | Set `ndkVersion` in every module that builds native code. |
 
 ## Deobfuscation
 
-Release builds are minified and obfuscated by R8.
-`play` crashes are deobfuscated by Crashlytics and Play Console;
-the AAB carries its own mapping.
-`foss` has no crash reporting:
-decode a reported stack trace with the release's `OpenPiano-<version>-foss-symbols.zip`:
+R8 minifies and obfuscates the release builds.
+Crashlytics and Play Console deobfuscate `play` crashes,
+because the AAB carries its own mapping.
+`foss` has no crash reporting.
+To decode a reported `foss` stack trace, use the `OpenPiano-<version>-foss-symbols.zip` file of the release:
 
 ```
 unzip OpenPiano-<version>-foss-symbols.zip
 $ANDROID_HOME/cmdline-tools/latest/bin/retrace mapping.txt stacktrace.txt
 ```
 
-`native-debug-symbols.zip` inside it holds unstripped `.so.dbg` files for `ndk-stack`.
+The `native-debug-symbols.zip` file in the symbols zip holds unstripped `.so.dbg` files for `ndk-stack`.
 
 ## Store graphics
 
@@ -71,11 +124,15 @@ $ANDROID_HOME/cmdline-tools/latest/bin/retrace mapping.txt stacktrace.txt
 | `images/featureGraphic.png` | `android/tools/banner/banner.svg` | `android/tools/banner/render_banner.sh` |
 | `docs/images/OpenPiano-banner.png`, `docs/images/OpenPiano-social-preview.png` | `android/tools/banner/banner.svg` | `android/tools/banner/render_banner.sh` |
 | `images/icon.png` | `android/tools/icon/icon.svg` | `android/tools/icon/render_icon.sh` |
-| `images/phoneScreenshots/` | `android/tools/gplay-screenshots` | see below; gitignored, rendered in CI |
+| `images/phoneScreenshots/` | `android/tools/gplay-screenshots` | See below. The files are gitignored, and CI renders them |
 | `docs/images/google-play-badge-unavailable.png`, `docs/images/fdroid-badge-unavailable.png` | upstream store badges | `android/tools/banner/render_store_badges.sh` |
 
+The `images/` paths are relative to `fastlane/metadata/android/<locale>/`.
+
 The README store badges are desaturated placeholders.
-Replace them with the unmodified upstream badges, linked to the listings, once each store is live.
+When a store listing is live, replace its badge with the unmodified upstream badge, linked to the listing.
+
+To render the phone screenshots:
 
 ```
 cd android && ./gradlew :tools:gplay-screenshots:updateDebugScreenshotTest
@@ -87,7 +144,7 @@ tools/gplay-screenshots/export_to_fastlane.sh
 ### Signing keystore
 
 The keystore and `android/keystore.properties` are gitignored.
-Losing the keystore blocks updates to every non-Play install.
+If you lose the keystore, you cannot update the GitHub and Play installs.
 
 ```
 keytool -genkeypair -v -keystore openpiano-release.jks -alias openpiano \
@@ -95,15 +152,21 @@ keytool -genkeypair -v -keystore openpiano-release.jks -alias openpiano \
 base64 -i openpiano-release.jks | pbcopy
 ```
 
-Local signed builds read `android/keystore.properties`;
-copy `android/keystore.properties.example`.
+Local signed builds read `android/keystore.properties`.
+Copy `android/keystore.properties.example` to create it.
 Without a keystore, release builds are unsigned.
 
 ### GitHub
 
-Create the Environment `production` with a required reviewer.
-Required reviewers need a public repository or a paid plan.
-Add these secrets to it:
+Create these environments (Settings > Environments):
+
+| Environment | Deployment branches | Reviewers | Used by |
+|---|---|---|---|
+| `release-build` | `main` only | none | `build` in `release-android.yml` |
+| `production` | all | you | `play` in `release-android.yml`, `cd-store-listing.yml` |
+| `github-release` | `main` only | none | `github-release` in `release-android.yml` |
+
+Add these secrets to `release-build`:
 
 | Secret | Value |
 |---|---|
@@ -118,24 +181,26 @@ Add these repository variables (Settings > Secrets and variables > Actions > Var
 | Variable | Value |
 |---|---|
 | `GCP_WI_PROVIDER` | `projects/<number>/locations/global/workloadIdentityPools/github/providers/github` |
-| `GCP_PLAY_SA` | `openpiano-play@<project>.iam.gserviceaccount.com` |
+| `GCP_PLAY_SA` | `openpiano-play@<project>.iam.gserviceaccount.com`, the listing account |
+| `GCP_PLAY_RELEASE_SA` | `openpiano-play-release@<project>.iam.gserviceaccount.com`, the release account |
 
-The keystore is decoded into `RUNNER_TEMP` and deleted in an `always()` step.
+`build` decodes the keystore into `RUNNER_TEMP` and deletes it in an `always()` step.
 
-Repository settings:
+Set these repository settings:
 
 - Settings > Pages > Source: GitHub Actions.
 - Settings > Actions > General > Workflow permissions: allow GitHub Actions to create and approve pull requests.
 
 ### Firebase
 
-Create a Firebase project for `dev.thomas_kiljanczyk.openpiano`.
-Place `google-services.json` in `android/app/src/play/` (gitignored) and store it as `PLAY_GOOGLE_SERVICES_JSON_BASE64`.
-Enable Crashlytics.
+1. Create a Firebase project for `dev.thomas_kiljanczyk.openpiano`.
+2. Put `google-services.json` in `android/app/src/play/`. The file is gitignored.
+3. Store the file as the `PLAY_GOOGLE_SERVICES_JSON_BASE64` secret.
+4. Turn on Crashlytics.
 
 ### Google Cloud (Workload Identity Federation)
 
-No long-lived JSON key.
+The workflows use no long-lived JSON key.
 
 ```
 gcloud services enable iamcredentials.googleapis.com androidpublisher.googleapis.com
@@ -144,30 +209,41 @@ gcloud iam workload-identity-pools providers create-oidc github --location=globa
   --workload-identity-pool=github --issuer-uri=https://token.actions.githubusercontent.com \
   --attribute-mapping=google.subject=assertion.sub,attribute.repository=assertion.repository \
   --attribute-condition="assertion.repository=='<owner>/<repo>'"
-gcloud iam service-accounts create openpiano-play
-gcloud iam service-accounts add-iam-policy-binding openpiano-play@<project>.iam.gserviceaccount.com \
-  --role=roles/iam.workloadIdentityUser \
-  --member="principalSet://iam.googleapis.com/projects/<number>/locations/global/workloadIdentityPools/github/attribute.repository/<owner>/<repo>"
+for sa in openpiano-play openpiano-play-release; do
+  gcloud iam service-accounts create "${sa}"
+  gcloud iam service-accounts add-iam-policy-binding "${sa}@<project>.iam.gserviceaccount.com" \
+    --role=roles/iam.workloadIdentityUser \
+    --member="principalSet://iam.googleapis.com/projects/<number>/locations/global/workloadIdentityPools/github/attribute.repository/<owner>/<repo>"
+done
 ```
 
-Invite the service account in Play Console > Users and permissions.
-Grant "Store presence" for `cd-store-listing.yml`;
-`cd-release-notes.yml` also needs "Release to testing tracks",
-because release notes belong to a track release rather than to the listing.
+Invite the two service accounts in Play Console > Users and permissions:
+
+| Account | Permissions |
+|---|---|
+| `openpiano-play` | Store presence |
+| `openpiano-play-release` | Release to production, exclude devices, and use Play App Signing. Release apps to testing tracks. Manage testing tracks and edit tester lists |
+
+The listing account has no release permission.
 
 ### Play Console
 
 1. Create the app.
-   Complete Data safety, content rating, target audience and the privacy-policy URL.
-2. Play App Signing: choose "Use my own app signing key" and export `openpiano-release.jks` with Play's PEPK tool.
-   The GitHub `play` APK and Play installs then share a signature and update each other.
-3. Upload the first AAB manually to the internal testing track;
-   the package name is registered only by a first upload.
+   Complete Data safety, content rating, target audience, and the privacy-policy URL.
+2. In Play App Signing, select "Use my own app signing key".
+   Export `openpiano-release.jks` with the PEPK tool of Play.
+   The GitHub `play` APK and Play installs then have the same signature, and each can update the other.
+3. Upload the first AAB manually to the internal testing track.
+   Only a first upload registers the package name.
 
 ### F-Droid
 
 `fdroid/dev.thomas_kiljanczyk.openpiano.yml` is the recipe.
-Its `prebuild` strips the `play` flavor's Firebase wiring and builds `assembleFossRelease`.
-Fill the placeholders and submit it as `metadata/dev.thomas_kiljanczyk.openpiano.yml` in a merge request to <https://gitlab.com/fdroid/fdroiddata>.
-F-Droid signs with its own key;
-its APK does not update GitHub or Play installs.
+Its `prebuild` removes the Firebase wiring of the `play` flavor and builds `assembleFossRelease`.
+To submit the recipe:
+
+1. Fill the placeholders.
+2. Add the recipe as `metadata/dev.thomas_kiljanczyk.openpiano.yml` in a merge request to <https://gitlab.com/fdroid/fdroiddata>.
+
+F-Droid signs with its own key.
+The F-Droid APK does not update GitHub or Play installs.
