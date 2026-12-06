@@ -10,8 +10,11 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -23,6 +26,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
@@ -47,6 +51,8 @@ import dev.thomas_kiljanczyk.openpiano.feature.settings.impl.domain.SupportedLan
 
 private const val DONATE_URL = "https://buymeacoffee.com/thomas.kiljanczyk.dev"
 private const val PRIVACY_POLICY_URL = "https://thomaskiljanczykdev.github.io/OpenPiano/privacy/"
+
+private val ReadableMaxWidth = 640.dp
 
 @Composable
 fun SettingsRoute(viewModel: SettingsViewModel = hiltViewModel(), onNavigateUp: () -> Unit) {
@@ -151,7 +157,13 @@ private fun SettingsCardGroupContent(
     onReplayTutorial: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier = modifier.verticalScroll(rememberScrollState())) {
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .wrapContentWidth(Alignment.CenterHorizontally)
+            .widthIn(max = ReadableMaxWidth),
+    ) {
         KeyboardSection(
             uiState = uiState,
             onLabelModeChange = onLabelModeChange,
