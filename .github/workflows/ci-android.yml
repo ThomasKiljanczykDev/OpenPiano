@@ -8,12 +8,8 @@ on:
       - "fastlane/**"
       - ".github/workflows/ci-android.yml"
       - ".github/actions/android-setup/**"
+  # No paths filter: "CI android passed" is a required check and must report on every PR.
   pull_request:
-    paths:
-      - "android/**"
-      - "fastlane/**"
-      - ".github/workflows/ci-android.yml"
-      - ".github/actions/android-setup/**"
 
 permissions:
   contents: read
@@ -27,7 +23,31 @@ defaults:
     working-directory: android
 
 jobs:
+  changes:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      android: ${{ steps.filter.outputs.android }}
+      metadata: ${{ steps.filter.outputs.metadata }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dorny/paths-filter@v4
+        id: filter
+        with:
+          filters: |
+            android:
+              - "android/**"
+              - ".github/workflows/ci-android.yml"
+              - ".github/actions/android-setup/**"
+            metadata:
+              - "fastlane/**"
+              - ".github/workflows/ci-android.yml"
+
   lint:
+    needs: changes
+    if: needs.changes.outputs.android == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -35,6 +55,8 @@ jobs:
       - run: ./gradlew lint
 
   store-metadata:
+    needs: changes
+    if: needs.changes.outputs.metadata == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -42,6 +64,8 @@ jobs:
         working-directory: .
 
   detekt:
+    needs: changes
+    if: needs.changes.outputs.android == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -144,3 +168,14 @@ jobs:
           name: instrumented-test-reports
           path: android/**/build/reports/androidTests/
           if-no-files-found: ignore
+
+  # Skipped jobs (no relevant changes) count as passing.
+  gate:
+    name: CI android passed
+    if: always()
+    needs: [changes, lint, store-metadata, detekt, assemble, unit-tests, instrumented]
+    runs-on: ubuntu-latest
+    steps:
+      - if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: exit 1
+        working-directory: .
