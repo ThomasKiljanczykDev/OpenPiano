@@ -130,6 +130,15 @@ jobs:
 
       - uses: ./.github/actions/free-disk-space
       - uses: ./.github/actions/android-setup
+
+      # Parallel per-module pixel6Api34Setup tasks race to install these and can
+      # leave the emulator binary missing; must match configureManagedDevices.
+      - name: Preinstall emulator and system image
+        working-directory: .
+        run: >
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install
+          emulator "system-images;android-34;aosp_atd;x86_64" > /dev/null
+
       - run: >
           ./gradlew
           :core:audio:pixel6Api34DebugAndroidTest
