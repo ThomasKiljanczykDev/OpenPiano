@@ -32,5 +32,5 @@ They use these parts:
 - A fake collaborator instead of the real `AudioEngine`, for example `FakeAudioEngine` from `core:testing`.
   The fake records which notes fired, without real audio hardware.
 
-`feature/keyboard/impl/src/androidTest/kotlin/dev/thomas_kiljanczyk/openpiano/feature/keyboard/impl/PianoKeyboardTouchTest.kt`
+`feature/keyboard/impl/src/androidDeviceTest/kotlin/dev/thomas_kiljanczyk/openpiano/feature/keyboard/impl/PianoKeyboardTouchTest.kt`
 shows the pattern.
