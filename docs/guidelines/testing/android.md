@@ -14,12 +14,12 @@ and `MidiMessageTest` in `core/model/src/test/kotlin/dev/thomas_kiljanczyk/openp
 Other logic that runs on the JVM uses the same pattern,
 for example `MidiSenderTest` in `core:midi` and `UserPreferencesRepositoryImplTest` in `core:data`.
 
-## `core:audio` hot path
+## Audio hot path
 
 The code in `onAudioReady` must not allocate, take a lock, or do I/O (see the hot-path rules in `AGENTS.md`).
 These limits prevent most unit-test techniques for that code.
 Manual checks and instrumented smoke tests verify it,
-for example `NativeQueueSelfTestTest` and `NativeSynthProbeTest` in `core/audio/src/androidTest`.
+for example `NativeQueueSelfTestTest` and `NativeSynthProbeTest` in `core/audio-android/src/androidTest`.
 No unit test covers the JNI or audio-thread code directly.
 
 ## Compose UI tests

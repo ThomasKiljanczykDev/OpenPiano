@@ -9,21 +9,18 @@
 #include <oboe/LatencyTuner.h>
 #include <oboe/Oboe.h>
 
-#include "LockFreeQueue.h"
-#include "MidiMessage.h"
-#include "SynthEngine.h"
+#include "openpiano_engine.h"
 
 namespace openpiano {
 
-constexpr uint32_t kQueueCapacity = 1024;
-
-class AudioEngine : public oboe::AudioStreamDataCallback, public oboe::AudioStreamErrorCallback {
+class OboeAudioEngine : public oboe::AudioStreamDataCallback,
+                        public oboe::AudioStreamErrorCallback {
 public:
-    AudioEngine() = default;
-    ~AudioEngine() override;
+    OboeAudioEngine();
+    ~OboeAudioEngine() override;
 
-    AudioEngine(const AudioEngine&) = delete;
-    AudioEngine& operator=(const AudioEngine&) = delete;
+    OboeAudioEngine(const OboeAudioEngine&) = delete;
+    OboeAudioEngine& operator=(const OboeAudioEngine&) = delete;
 
     /// Blocking. Decodes the soundfont; call from a background thread with the stream stopped.
     bool loadSoundFont(const void* data, size_t size);
@@ -35,13 +32,13 @@ public:
     void send(int32_t packed);
 
     /// Safe to call from any thread.
-    void setReverbEnabled(bool enabled) { synth_.setReverbEnabled(enabled); }
+    void setReverbEnabled(bool enabled) { openpiano_engine_set_reverb_enabled(engine_, enabled); }
 
     int32_t sampleRate() const;
     int32_t framesPerBurst() const;
     bool isExclusive() const;
     int32_t xRunCount() const;
-    uint32_t droppedEvents() const { return queue_.droppedCount(); }
+    uint32_t droppedEvents() const { return openpiano_engine_dropped_events(engine_); }
 
     oboe::DataCallbackResult onAudioReady(oboe::AudioStream* stream, void* audioData,
                                           int32_t numFrames) override;
@@ -57,11 +54,8 @@ private:
     /// Grows the buffer after an underrun. Only touched while the stream is stopped
     /// or from the audio thread.
     std::unique_ptr<oboe::LatencyTuner> latencyTuner_;
-    SynthEngine synth_;
-    LockFreeQueue<MidiMessage, kQueueCapacity> queue_;
+    OpenPianoEngine* engine_;
     std::atomic<bool> running_{false};
-    /// Set off the audio thread; consumed by the audio thread before the next render.
-    std::atomic<bool> soundsOffPending_{false};
 };
 
 } // namespace openpiano

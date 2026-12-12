@@ -35,7 +35,8 @@ It is authoritative for design decisions.
 | `core:ui` | KMP with Compose Multiplatform. `LandscapeLayout`, `tutorial.TourAnchor` keys for the [Onboard](https://github.com/ThomasKiljanczykDev/Onboard) guided tour. Window and orientation helpers in `androidMain` |
 | `core:datastore-proto` | KMP (Android, iOS). `user_preferences.proto`, Wire-generated Kotlin, the Okio serializer and the DataStore factory |
 | `core:data` | KMP (Android, iOS). `UserPreferencesRepository` over DataStore. The Android DataStore file and `AndroidTouchAreaSupport` are in `androidMain` |
-| `core:audio` | Oboe, TSF and JNI. `AudioEngine` interface, `OboeAudioEngine`, SF3 asset |
+| `core:audio` | KMP (Android, iOS). `AudioEngine` interface in `commonMain`. The C++ engine (TSF, the event queue, effects) in `engine/`, behind the C header `openpiano_engine.h` |
+| `core:audio-android` | Android only. Oboe, JNI, `OboeAudioEngine`, SF3 asset. Its CMake build links the engine from `core:audio` |
 | `core:analytics` | KMP (Android, iOS). `AnalyticsHelper` interface. No Firebase dependency. See [Product flavors](#product-flavors) |
 | `core:midi` | KMP (Android, iOS). `MidiOutputPort` in `commonMain`. `UsbMidiOutputPort` in `androidMain` |
 | `core:testing` | Shared test utilities |
@@ -122,14 +123,14 @@ Only the `play` source set of `app` uses the Firebase SDK.
   Never run `fastlane supply` against Play from a workstation.
   Start a run with `dry_run` off only after the user says to.
 
-## Hot path: `core:audio`
+## Hot path: `core:audio` and `core:audio-android`
 
 These rules are mandatory.
 A violation causes latency or audio glitches that no test detects.
 
 - Code inside `onAudioReady` must not allocate, take a lock, sleep, or do I/O.
-  This rule includes everything that `onAudioReady` calls, directly or indirectly.
-- Every `tsf_*` call runs on the audio thread, inside `onAudioReady`, after the event queue is empty.
+  This rule includes everything that `onAudioReady` calls, directly or indirectly, such as `openpiano_engine_render`.
+- Every `tsf_*` call runs on the audio thread, inside `openpiano_engine_render`, after the event queue is empty.
   Thus exactly one thread uses TSF, and TSF needs no mutex.
 - The event queue is single-producer, single-consumer.
   The UI thread writes, and the audio thread reads.
@@ -140,14 +141,16 @@ A violation causes latency or audio glitches that no test detects.
   The Compose pointer handler calls them **directly**, never through a coroutine, a `Flow`, or a ViewModel.
   A dispatcher hop or a recomposition in the touch-to-sound path is a bug.
 - SoundFont loading (file I/O, Vorbis decode) runs on a background thread while the stream is stopped.
+- Platform code reaches the engine only through `openpiano_engine.h`.
+  The diagnostics in `openpiano_engine_selftest.h` are the only other entry point.
 
 ## C++ style
 
-detekt does not cover `core/audio/src/main/cpp`.
-clang-format formats that folder with `android/.clang-format`:
+detekt does not cover `core/audio/engine` and `core/audio-android/src/main/cpp`.
+clang-format formats those folders with `android/.clang-format`:
 LLVM base, 4-space indent, 100-column limit, left pointer alignment.
 
-clang-format skips `core/audio/src/main/cpp/third_party/`.
+clang-format skips `core/audio/engine/third_party/`.
 Files in that folder must stay byte-identical to upstream.
 Record the upstream commit, and do not edit a vendored file.
 

@@ -1,19 +1,16 @@
 plugins {
-    alias(libs.plugins.openpiano.android.library)
-    alias(libs.plugins.openpiano.android.native)
-    alias(libs.plugins.openpiano.metro)
+    alias(libs.plugins.openpiano.kmp.library)
 }
 
-android {
-    namespace = "dev.thomas_kiljanczyk.openpiano.core.audio"
-}
+kotlin {
+    android {
+        namespace = "dev.thomas_kiljanczyk.openpiano.core.audio"
+    }
 
-dependencies {
-    api(projects.core.model)
-    implementation(projects.core.common)
-    implementation(libs.oboe)
-    implementation(libs.kotlinx.coroutines.android)
-
-    androidTestImplementation(libs.androidx.test.junit)
-    androidTestImplementation(libs.androidx.test.runner)
+    sourceSets {
+        commonMain.dependencies {
+            api(projects.core.model)
+            api(libs.kotlinx.coroutines.core)
+        }
+    }
 }

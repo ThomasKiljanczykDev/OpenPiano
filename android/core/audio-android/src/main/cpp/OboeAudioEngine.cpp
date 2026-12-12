@@ -1,4 +1,4 @@
-#include "AudioEngine.h"
+#include "OboeAudioEngine.h"
 
 #include <android/log.h>
 
@@ -10,21 +10,24 @@ constexpr const char* kTag = "OpenPianoAudio";
 
 } // namespace
 
-AudioEngine::~AudioEngine() {
+OboeAudioEngine::OboeAudioEngine() : engine_(openpiano_engine_create()) {}
+
+OboeAudioEngine::~OboeAudioEngine() {
     stop();
+    openpiano_engine_destroy(engine_);
 }
 
-bool AudioEngine::loadSoundFont(const void* data, size_t size) {
+bool OboeAudioEngine::loadSoundFont(const void* data, size_t size) {
     std::lock_guard<std::mutex> lock(streamLock_);
     if (stream_ != nullptr) {
         __android_log_print(ANDROID_LOG_ERROR, kTag,
                             "loadSoundFont called while the stream is open");
         return false;
     }
-    return synth_.load(data, size);
+    return openpiano_engine_load_soundfont(engine_, data, size);
 }
 
-bool AudioEngine::openStream() {
+bool OboeAudioEngine::openStream() {
     oboe::AudioStreamBuilder builder;
     builder.setPerformanceMode(oboe::PerformanceMode::LowLatency)
         ->setSharingMode(oboe::SharingMode::Exclusive)
@@ -44,7 +47,7 @@ bool AudioEngine::openStream() {
     }
 
     latencyTuner_ = std::make_unique<oboe::LatencyTuner>(*stream_);
-    synth_.setOutput(stream_->getSampleRate());
+    openpiano_engine_set_sample_rate(engine_, stream_->getSampleRate());
     __android_log_print(ANDROID_LOG_INFO, kTag,
                         "stream open: rate=%d burst=%d sharing=%s perf=%s format=%s",
                         stream_->getSampleRate(), stream_->getFramesPerBurst(),
@@ -62,7 +65,7 @@ bool AudioEngine::openStream() {
     return true;
 }
 
-void AudioEngine::closeStream() {
+void OboeAudioEngine::closeStream() {
     if (stream_ == nullptr) {
         return;
     }
@@ -72,7 +75,7 @@ void AudioEngine::closeStream() {
     stream_.reset();
 }
 
-bool AudioEngine::start() {
+bool OboeAudioEngine::start() {
     std::lock_guard<std::mutex> lock(streamLock_);
     if (stream_ != nullptr) {
         return true;
@@ -82,36 +85,33 @@ bool AudioEngine::start() {
     return opened;
 }
 
-void AudioEngine::stop() {
+void OboeAudioEngine::stop() {
     std::lock_guard<std::mutex> lock(streamLock_);
     running_.store(false, std::memory_order_release);
     closeStream();
-    MidiMessage discarded;
-    while (queue_.pop(discarded)) {
-    }
-    soundsOffPending_.store(true, std::memory_order_release);
+    openpiano_engine_reset(engine_);
 }
 
-void AudioEngine::send(int32_t packed) {
-    queue_.push(MidiMessage{packed});
+void OboeAudioEngine::send(int32_t packed) {
+    openpiano_engine_send(engine_, packed);
 }
 
-int32_t AudioEngine::sampleRate() const {
+int32_t OboeAudioEngine::sampleRate() const {
     std::lock_guard<std::mutex> lock(streamLock_);
     return stream_ == nullptr ? 0 : stream_->getSampleRate();
 }
 
-int32_t AudioEngine::framesPerBurst() const {
+int32_t OboeAudioEngine::framesPerBurst() const {
     std::lock_guard<std::mutex> lock(streamLock_);
     return stream_ == nullptr ? 0 : stream_->getFramesPerBurst();
 }
 
-bool AudioEngine::isExclusive() const {
+bool OboeAudioEngine::isExclusive() const {
     std::lock_guard<std::mutex> lock(streamLock_);
     return stream_ != nullptr && stream_->getSharingMode() == oboe::SharingMode::Exclusive;
 }
 
-int32_t AudioEngine::xRunCount() const {
+int32_t OboeAudioEngine::xRunCount() const {
     std::lock_guard<std::mutex> lock(streamLock_);
     if (stream_ == nullptr) {
         return 0;
@@ -120,21 +120,14 @@ int32_t AudioEngine::xRunCount() const {
     return result ? result.value() : 0;
 }
 
-oboe::DataCallbackResult AudioEngine::onAudioReady(oboe::AudioStream*, void* audioData,
-                                                   int32_t numFrames) {
-    if (soundsOffPending_.exchange(false, std::memory_order_acq_rel)) {
-        synth_.allSoundsOff();
-    }
-    MidiMessage message;
-    while (queue_.pop(message)) {
-        synth_.apply(message);
-    }
-    synth_.render(static_cast<float*>(audioData), numFrames);
+oboe::DataCallbackResult OboeAudioEngine::onAudioReady(oboe::AudioStream*, void* audioData,
+                                                       int32_t numFrames) {
+    openpiano_engine_render(engine_, static_cast<float*>(audioData), numFrames);
     latencyTuner_->tune();
     return oboe::DataCallbackResult::Continue;
 }
 
-void AudioEngine::onErrorAfterClose(oboe::AudioStream* stream, oboe::Result error) {
+void OboeAudioEngine::onErrorAfterClose(oboe::AudioStream* stream, oboe::Result error) {
     __android_log_print(ANDROID_LOG_WARN, kTag, "stream error after close: %s",
                         oboe::convertToText(error));
     std::lock_guard<std::mutex> lock(streamLock_);
@@ -145,7 +138,7 @@ void AudioEngine::onErrorAfterClose(oboe::AudioStream* stream, oboe::Result erro
     latencyTuner_.reset();
     stream_.reset();
     // Voices and release tails held across the reopen are pitched for the old sample rate.
-    soundsOffPending_.store(true, std::memory_order_release);
+    openpiano_engine_request_sounds_off(engine_);
     if (!openStream()) {
         running_.store(false, std::memory_order_release);
     }
