@@ -1,25 +1,33 @@
 plugins {
-    alias(libs.plugins.openpiano.android.feature)
+    alias(libs.plugins.openpiano.kmp.feature)
     alias(libs.plugins.kotlin.serialization)
 }
 
-android {
-    namespace = "dev.thomas_kiljanczyk.openpiano.feature.settings.impl"
+kotlin {
+    android {
+        namespace = "dev.thomas_kiljanczyk.openpiano.feature.settings.impl"
+        androidResources { enable = true }
+    }
+
+    sourceSets {
+        commonMain.dependencies {
+            implementation(projects.core.data)
+            implementation(projects.core.midi)
+            implementation(libs.onboard.tour)
+        }
+        androidMain.dependencies {
+            implementation(libs.androidx.core.ktx)
+        }
+        getByName("androidHostTest").dependencies {
+            implementation(projects.core.testing)
+            implementation(libs.junit)
+            implementation(libs.kotlinx.coroutines.test)
+            implementation(libs.turbine)
+        }
+    }
 }
 
-dependencies {
-    implementation(projects.core.data)
-    implementation(projects.core.midi)
-    implementation(libs.onboard.tour)
-
-    implementation(libs.androidx.core.ktx)
-
-    testImplementation(projects.core.testing)
-    testImplementation(libs.junit)
-    testImplementation(libs.kotlinx.coroutines.test)
-    testImplementation(libs.turbine)
-    androidTestImplementation(projects.core.testing)
-    androidTestImplementation(libs.androidx.test.junit)
-    androidTestImplementation(libs.androidx.test.runner)
-    androidTestImplementation(libs.androidx.espresso.core)
+compose.resources {
+    publicResClass = true
+    packageOfResClass = "dev.thomas_kiljanczyk.openpiano.feature.settings.impl.resources"
 }

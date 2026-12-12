@@ -111,6 +111,7 @@ dependencies {
 
     androidTestImplementation(projects.core.testing)
     androidTestImplementation(projects.feature.keyboard.impl)
+    androidTestImplementation(libs.jetbrains.compose.resources)
     androidTestImplementation(libs.androidx.test.junit)
     androidTestImplementation(libs.androidx.test.runner)
 

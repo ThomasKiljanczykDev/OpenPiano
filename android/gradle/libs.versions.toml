@@ -5,6 +5,8 @@ appCompat = "1.8.0"
 annotation = "1.11.0"
 metro = "1.6.1"
 composeMultiplatform = "1.13.0"
+jetbrainsLifecycle = "2.11.0"
+jetbrainsNavigation = "2.10.0"
 detekt = "2.0.0-alpha.8"
 wire = "7.2.2"
 okio = "3.18.2"
@@ -64,6 +66,9 @@ jetbrains-compose-ui = { group = "org.jetbrains.compose.ui", name = "ui", versio
 jetbrains-compose-foundation = { group = "org.jetbrains.compose.foundation", name = "foundation", version.ref = "composeMultiplatform" }
 jetbrains-compose-material3 = { group = "org.jetbrains.compose.material3", name = "material3", version.ref = "composeMultiplatform" }
 jetbrains-compose-resources = { group = "org.jetbrains.compose.components", name = "components-resources", version.ref = "composeMultiplatform" }
+jetbrains-lifecycle-runtime-compose = { group = "org.jetbrains.androidx.lifecycle", name = "lifecycle-runtime-compose", version.ref = "jetbrainsLifecycle" }
+jetbrains-lifecycle-viewmodel-compose = { group = "org.jetbrains.androidx.lifecycle", name = "lifecycle-viewmodel-compose", version.ref = "jetbrainsLifecycle" }
+jetbrains-navigation-compose = { group = "org.jetbrains.androidx.navigation", name = "navigation-compose", version.ref = "jetbrainsNavigation" }
 jetbrains-compose-ui-tooling-preview = { group = "org.jetbrains.compose.ui", name = "ui-tooling-preview", version.ref = "composeMultiplatform" }
 metrox-viewmodel-compose = { group = "dev.zacsweers.metro", name = "metrox-viewmodel-compose", version.ref = "metro" }
 kotlinx-coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core", version.ref = "coroutines" }
@@ -124,4 +129,5 @@ openpiano-metro = { id = "openpiano.metro" }
 openpiano-android-native = { id = "openpiano.android.native" }
 openpiano-kotlin-quality = { id = "openpiano.kotlin.quality" }
 openpiano-kmp-library = { id = "openpiano.kmp.library" }
+openpiano-kmp-feature = { id = "openpiano.kmp.feature" }
 openpiano-kmp-compose = { id = "openpiano.kmp.compose" }

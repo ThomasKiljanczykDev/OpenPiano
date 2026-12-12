@@ -18,6 +18,10 @@ import dev.thomas_kiljanczyk.onboard.tour.TourTestTags
 import dev.thomas_kiljanczyk.openpiano.core.model.tutorial.CURRENT_TUTORIAL_VERSION
 import dev.thomas_kiljanczyk.openpiano.core.testing.AudioEvent
 import dev.thomas_kiljanczyk.openpiano.feature.keyboard.impl.PIANO_KEYBOARD_TEST_TAG
+import dev.thomas_kiljanczyk.openpiano.feature.settings.impl.resources.settings_replay_tutorial
+import kotlinx.coroutines.runBlocking
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.getString
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -26,7 +30,7 @@ import org.junit.rules.ExternalResource
 import org.junit.rules.RuleChain
 import org.junit.runner.RunWith
 import dev.thomas_kiljanczyk.openpiano.feature.keyboard.impl.R as KeyboardR
-import dev.thomas_kiljanczyk.openpiano.feature.settings.impl.R as SettingsR
+import dev.thomas_kiljanczyk.openpiano.feature.settings.impl.resources.Res as SettingsRes
 
 private const val STEP_COUNT = 11
 private const val FIRST_SETTINGS_STEP = 7
@@ -68,6 +72,8 @@ class TutorialFlowTest {
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
 
     private fun str(id: Int, vararg args: Any) = context.getString(id, *args)
+
+    private fun str(resource: StringResource) = runBlocking { getString(resource) }
 
     private fun assertStep(index: Int) {
         composeRule.onNodeWithText(str(TITLES[index - 1])).assertExists()
@@ -132,7 +138,7 @@ class TutorialFlowTest {
         clickSkip()
         composeRule.onNodeWithContentDescription(str(KeyboardR.string.keyboard_settings)).performClick()
 
-        composeRule.onNodeWithText(str(SettingsR.string.settings_replay_tutorial)).performScrollTo().performClick()
+        composeRule.onNodeWithText(str(SettingsRes.string.settings_replay_tutorial)).performScrollTo().performClick()
 
         assertStep(1)
         assertKeyboardComposed(expected = true)
