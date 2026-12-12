@@ -4,6 +4,7 @@ import dev.thomas_kiljanczyk.openpiano.core.audio.AudioEngine
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 
 sealed interface AudioEvent {
     data class NoteOn(
@@ -18,11 +19,11 @@ sealed interface AudioEvent {
 
 class FakeAudioEngine : AudioEngine {
     private val ready = MutableStateFlow(true)
-    private val recorded = mutableListOf<AudioEvent>()
+    private val recorded = MutableStateFlow<List<AudioEvent>>(emptyList())
 
     override val isReady: StateFlow<Boolean> = ready.asStateFlow()
 
-    val events: List<AudioEvent> get() = synchronized(recorded) { recorded.toList() }
+    val events: List<AudioEvent> get() = recorded.value
 
     var started: Boolean = false
         private set
@@ -34,7 +35,9 @@ class FakeAudioEngine : AudioEngine {
         ready.value = value
     }
 
-    fun clear() = synchronized(recorded) { recorded.clear() }
+    fun clear() {
+        recorded.value = emptyList()
+    }
 
     override fun start() {
         started = true
@@ -45,15 +48,15 @@ class FakeAudioEngine : AudioEngine {
     }
 
     override fun noteOn(note: Int, velocity: Int) {
-        synchronized(recorded) { recorded.add(AudioEvent.NoteOn(note, velocity)) }
+        recorded.update { it + AudioEvent.NoteOn(note, velocity) }
     }
 
     override fun noteOff(note: Int) {
-        synchronized(recorded) { recorded.add(AudioEvent.NoteOff(note)) }
+        recorded.update { it + AudioEvent.NoteOff(note) }
     }
 
     override fun allNotesOff() {
-        synchronized(recorded) { recorded.add(AudioEvent.AllNotesOff) }
+        recorded.update { it + AudioEvent.AllNotesOff }
     }
 
     override fun setReverbEnabled(enabled: Boolean) {
