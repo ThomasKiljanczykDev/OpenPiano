@@ -18,6 +18,7 @@ import dev.thomas_kiljanczyk.onboard.tour.TourTestTags
 import dev.thomas_kiljanczyk.openpiano.core.model.tutorial.CURRENT_TUTORIAL_VERSION
 import dev.thomas_kiljanczyk.openpiano.core.testing.AudioEvent
 import dev.thomas_kiljanczyk.openpiano.feature.keyboard.impl.PIANO_KEYBOARD_TEST_TAG
+import dev.thomas_kiljanczyk.openpiano.feature.keyboard.impl.resources.keyboard_settings
 import dev.thomas_kiljanczyk.openpiano.feature.settings.impl.resources.settings_replay_tutorial
 import kotlinx.coroutines.runBlocking
 import org.jetbrains.compose.resources.StringResource
@@ -29,7 +30,7 @@ import org.junit.Test
 import org.junit.rules.ExternalResource
 import org.junit.rules.RuleChain
 import org.junit.runner.RunWith
-import dev.thomas_kiljanczyk.openpiano.feature.keyboard.impl.R as KeyboardR
+import dev.thomas_kiljanczyk.openpiano.feature.keyboard.impl.resources.Res as KeyboardRes
 import dev.thomas_kiljanczyk.openpiano.feature.settings.impl.resources.Res as SettingsRes
 
 private const val STEP_COUNT = 11
@@ -136,7 +137,7 @@ class TutorialFlowTest {
     @Test
     fun replayFromSettingsRestartsAtFirstStep() {
         clickSkip()
-        composeRule.onNodeWithContentDescription(str(KeyboardR.string.keyboard_settings)).performClick()
+        composeRule.onNodeWithContentDescription(str(KeyboardRes.string.keyboard_settings)).performClick()
 
         composeRule.onNodeWithText(str(SettingsRes.string.settings_replay_tutorial)).performScrollTo().performClick()
 

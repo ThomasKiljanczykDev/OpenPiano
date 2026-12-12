@@ -1,6 +1,5 @@
 package dev.thomas_kiljanczyk.openpiano.feature.keyboard.impl
 
-import android.view.MotionEvent
 import androidx.collection.MutableLongSet
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,9 +12,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateMap
-import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.isUnspecified
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.input.pointer.PointerEvent
@@ -213,7 +212,6 @@ private fun Modifier.keyboardPointerInput(
     }
 }
 
-@OptIn(ExperimentalComposeUiApi::class)
 private fun notesUnderTouch(
     layout: KeyboardLayout,
     areaOverlapThreshold: Float,
@@ -223,37 +221,9 @@ private fun notesUnderTouch(
 ): Set<Int> {
     val x = change.position.x
     val y = change.position.y
-    val motionEvent = event.motionEvent
-    val index = motionPointerIndex(motionEvent, change, coordinates)
-    if (motionEvent == null || index < 0) return layout.notesInArea(x, y, 0f, 0f, areaOverlapThreshold)
-    val touchMajor = motionEvent.getTouchMajor(index)
-    val touchMinor = motionEvent.getTouchMinor(index)
-    return layout.notesInArea(x, y, touchMajor, touchMinor, areaOverlapThreshold)
-}
-
-/**
- * Compose's PointerId is synthetic and [PointerEvent.changes] holds only pointers hitting this node,
- * so the MotionEvent pointer is matched by nearest position in root coordinates.
- */
-private fun motionPointerIndex(
-    motionEvent: MotionEvent?,
-    change: PointerInputChange,
-    coordinates: LayoutCoordinates?,
-): Int {
-    if (motionEvent == null || coordinates == null || !coordinates.isAttached) return -1
-    val target = coordinates.localToRoot(change.position)
-    var best = -1
-    var bestDistance = Float.MAX_VALUE
-    for (i in 0 until motionEvent.pointerCount) {
-        val dx = motionEvent.getX(i) - target.x
-        val dy = motionEvent.getY(i) - target.y
-        val distance = dx * dx + dy * dy
-        if (distance < bestDistance) {
-            bestDistance = distance
-            best = i
-        }
-    }
-    return best
+    val touch = touchSize(event, change, coordinates)
+    if (touch.isUnspecified) return layout.notesInArea(x, y, 0f, 0f, areaOverlapThreshold)
+    return layout.notesInArea(x, y, touch.width, touch.height, areaOverlapThreshold)
 }
 
 private fun DrawScope.drawLabel(

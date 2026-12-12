@@ -1,8 +1,5 @@
 package dev.thomas_kiljanczyk.openpiano.feature.keyboard.impl
 
-import android.content.pm.ActivityInfo
-import android.view.WindowManager
-import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,10 +27,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -45,10 +39,23 @@ import dev.thomas_kiljanczyk.openpiano.core.midi.MidiOutputPort
 import dev.thomas_kiljanczyk.openpiano.core.model.Note
 import dev.thomas_kiljanczyk.openpiano.core.model.Piano
 import dev.thomas_kiljanczyk.openpiano.core.ui.LandscapeLayout
-import dev.thomas_kiljanczyk.openpiano.core.ui.LockDisplayCutoutMode
-import dev.thomas_kiljanczyk.openpiano.core.ui.LockScreenOrientation
 import dev.thomas_kiljanczyk.openpiano.core.ui.tutorial.TourAnchor
+import dev.thomas_kiljanczyk.openpiano.feature.keyboard.impl.resources.Res
+import dev.thomas_kiljanczyk.openpiano.feature.keyboard.impl.resources.keyboard_arrow_left
+import dev.thomas_kiljanczyk.openpiano.feature.keyboard.impl.resources.keyboard_arrow_right
+import dev.thomas_kiljanczyk.openpiano.feature.keyboard.impl.resources.keyboard_double_arrow_left
+import dev.thomas_kiljanczyk.openpiano.feature.keyboard.impl.resources.keyboard_double_arrow_right
+import dev.thomas_kiljanczyk.openpiano.feature.keyboard.impl.resources.keyboard_key_down
+import dev.thomas_kiljanczyk.openpiano.feature.keyboard.impl.resources.keyboard_key_up
+import dev.thomas_kiljanczyk.openpiano.feature.keyboard.impl.resources.keyboard_octave_down
+import dev.thomas_kiljanczyk.openpiano.feature.keyboard.impl.resources.keyboard_octave_up
+import dev.thomas_kiljanczyk.openpiano.feature.keyboard.impl.resources.keyboard_overview
+import dev.thomas_kiljanczyk.openpiano.feature.keyboard.impl.resources.keyboard_settings
+import dev.thomas_kiljanczyk.openpiano.feature.keyboard.impl.resources.settings
 import dev.zacsweers.metrox.viewmodel.metroViewModel
+import org.jetbrains.compose.resources.DrawableResource
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 private val OVERVIEW_HEIGHT = 48.dp
 
@@ -56,8 +63,7 @@ const val PIANO_KEYBOARD_TEST_TAG = "piano_keyboard"
 
 @Composable
 fun KeyboardRoute(viewModel: KeyboardViewModel = metroViewModel(), onNavigateToSettings: () -> Unit) {
-    LockScreenOrientation(ActivityInfo.SCREEN_ORIENTATION_USER_LANDSCAPE)
-    LockDisplayCutoutMode(WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS)
+    LockKeyboardWindow()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     LandscapeLayout {
         KeyboardScreen(
@@ -144,21 +150,21 @@ private fun OverviewRow(
     onShiftKeys: (Int) -> Unit,
     onLowestNoteChange: (Int) -> Unit,
 ) {
-    val overviewDescription = stringResource(R.string.keyboard_overview)
+    val overviewDescription = stringResource(Res.string.keyboard_overview)
     Row(
         modifier = Modifier.fillMaxWidth().height(OVERVIEW_HEIGHT).padding(horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Row(modifier = Modifier.tourAnchor(TourAnchor.KEYBOARD_SHIFT_DOWN)) {
             ShiftButton(
-                icon = R.drawable.keyboard_double_arrow_left,
-                description = stringResource(R.string.keyboard_octave_down),
+                icon = Res.drawable.keyboard_double_arrow_left,
+                description = stringResource(Res.string.keyboard_octave_down),
                 enabled = uiState.canShiftDown,
                 onClick = { onShiftKeys(-Piano.WHITE_KEYS_PER_OCTAVE) },
             )
             ShiftButton(
-                icon = R.drawable.keyboard_arrow_left,
-                description = stringResource(R.string.keyboard_key_down),
+                icon = Res.drawable.keyboard_arrow_left,
+                description = stringResource(Res.string.keyboard_key_down),
                 enabled = uiState.canShiftDown,
                 onClick = { onShiftKeys(-1) },
             )
@@ -173,14 +179,14 @@ private fun OverviewRow(
         )
         Row(modifier = Modifier.tourAnchor(TourAnchor.KEYBOARD_SHIFT_UP)) {
             ShiftButton(
-                icon = R.drawable.keyboard_arrow_right,
-                description = stringResource(R.string.keyboard_key_up),
+                icon = Res.drawable.keyboard_arrow_right,
+                description = stringResource(Res.string.keyboard_key_up),
                 enabled = uiState.canShiftUp,
                 onClick = { onShiftKeys(1) },
             )
             ShiftButton(
-                icon = R.drawable.keyboard_double_arrow_right,
-                description = stringResource(R.string.keyboard_octave_up),
+                icon = Res.drawable.keyboard_double_arrow_right,
+                description = stringResource(Res.string.keyboard_octave_up),
                 enabled = uiState.canShiftUp,
                 onClick = { onShiftKeys(Piano.WHITE_KEYS_PER_OCTAVE) },
             )
@@ -190,14 +196,14 @@ private fun OverviewRow(
 
 @Composable
 private fun ShiftButton(
-    @DrawableRes icon: Int,
+    icon: DrawableResource,
     description: String,
     enabled: Boolean,
     onClick: () -> Unit,
 ) {
     IconButton(onClick = onClick, enabled = enabled) {
         Icon(
-            imageVector = ImageVector.vectorResource(icon),
+            imageVector = vectorResource(icon),
             contentDescription = description,
         )
     }
@@ -218,8 +224,8 @@ private fun KeyboardControls(uiState: KeyboardUiState, onOpenSettings: () -> Uni
         Spacer(Modifier.weight(1f))
         IconButton(onClick = onOpenSettings, modifier = Modifier.tourAnchor(TourAnchor.KEYBOARD_SETTINGS)) {
             Icon(
-                imageVector = ImageVector.vectorResource(R.drawable.settings),
-                contentDescription = stringResource(R.string.keyboard_settings),
+                imageVector = vectorResource(Res.drawable.settings),
+                contentDescription = stringResource(Res.string.keyboard_settings),
             )
         }
     }
