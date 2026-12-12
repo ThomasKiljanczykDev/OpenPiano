@@ -36,7 +36,7 @@ composeScreenshotApi = "0.0.1-alpha17"
 googleServices = "4.6.0"
 firebaseCrashlytics = "3.0.8"
 firebaseBom = "35.2.0"
-onboard = "0.2.0"
+onboard = "0.4.0"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
