@@ -26,7 +26,9 @@ class KmpLibraryConventionPlugin : Plugin<Project> {
                     version = release(libs.int("compileSdk")) { minorApiLevel = libs.int("compileSdkMinor") }
                 }
                 minSdk = libs.int("minSdk")
-                withHostTest {}
+                // AGP allows one withHostTest call per module, so modules cannot set this themselves.
+                // core:data host tests reach android.util.Log through logWarning.
+                withHostTest { isReturnDefaultValues = true }
                 compilerOptions.jvmTarget.set(JvmTarget.JVM_17)
             }
 

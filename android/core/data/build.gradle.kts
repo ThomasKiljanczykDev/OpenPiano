@@ -1,22 +1,26 @@
 plugins {
-    alias(libs.plugins.openpiano.android.library)
+    alias(libs.plugins.openpiano.kmp.library)
     alias(libs.plugins.openpiano.metro)
 }
 
-android {
-    namespace = "dev.thomas_kiljanczyk.openpiano.core.data"
-    // android.util.Log is called on the IOException paths exercised by unit tests.
-    testOptions.unitTests.isReturnDefaultValues = true
-}
+kotlin {
+    android {
+        namespace = "dev.thomas_kiljanczyk.openpiano.core.data"
+    }
 
-dependencies {
-    api(projects.core.model)
-    api(projects.core.datastoreProto)
-    implementation(projects.core.common)
-    implementation(libs.androidx.datastore)
-    implementation(libs.kotlinx.coroutines.android)
-
-    testImplementation(libs.junit)
-    testImplementation(libs.kotlinx.coroutines.test)
-    testImplementation(libs.turbine)
+    sourceSets {
+        commonMain.dependencies {
+            api(projects.core.model)
+            api(projects.core.datastoreProto)
+            implementation(projects.core.common)
+        }
+        androidMain.dependencies {
+            implementation(libs.androidx.datastore)
+        }
+        getByName("androidHostTest").dependencies {
+            implementation(libs.junit)
+            implementation(libs.kotlinx.coroutines.test)
+            implementation(libs.turbine)
+        }
+    }
 }
