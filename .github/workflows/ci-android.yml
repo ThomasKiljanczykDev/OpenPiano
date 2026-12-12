@@ -95,12 +95,29 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/android-setup
-      - run: ./gradlew testFossDebugUnitTest testPlayDebugUnitTest :core:model:test
+      - run: ./gradlew testFossDebugUnitTest testPlayDebugUnitTest testAndroidHostTest
       - name: Upload unit test reports
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
         with:
           name: unit-test-reports
+          path: android/**/build/reports/tests/
+          if-no-files-found: ignore
+
+  # Kotlin/Native builds Apple targets only on macOS. Linux jobs skip the iOS targets.
+  ios:
+    needs: changes
+    if: needs.changes.outputs.android == 'true'
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/android-setup
+      - run: ./gradlew compileKotlinIosArm64 iosSimulatorArm64Test
+      - name: Upload iOS test reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: ios-test-reports
           path: android/**/build/reports/tests/
           if-no-files-found: ignore
 
@@ -182,7 +199,7 @@ jobs:
   gate:
     name: CI android passed
     if: always()
-    needs: [changes, lint, store-metadata, detekt, assemble, unit-tests, instrumented]
+    needs: [changes, lint, store-metadata, detekt, assemble, unit-tests, ios, instrumented]
     runs-on: ubuntu-latest
     steps:
       - if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')

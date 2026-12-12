@@ -92,7 +92,7 @@ class KeyboardLayoutTest {
     }
 
     @Test
-    fun `area hit test lets two qualifying black keys chord, excluding their shared white key`() {
+    fun `area hit test lets two qualifying black keys chord without their shared white key`() {
         val l = layout()
         val notes = l.notesInArea(x = 150f, y = 62f, touchMajor = 160f, touchMinor = 124f)
         assertEquals(setOf(61, 63), notes)

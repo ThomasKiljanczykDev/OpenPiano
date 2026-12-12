@@ -29,7 +29,7 @@ It is authoritative for design decisions.
 
 | Module | Contents |
 |---|---|
-| `core:model` | Pure Kotlin. `MidiMessage`, `Note`, `Piano`, `KeyboardLayout`, `KeyLabelMode`. No Android dependencies |
+| `core:model` | KMP (Android, iOS). `MidiMessage`, `Note`, `Piano`, `KeyboardLayout`, `KeyLabelMode`. Code only in `commonMain` |
 | `core:common` | Dispatcher qualifiers, `@ApplicationScope`, `allowingThreadDiskReads` StrictMode scoping helper |
 | `core:designsystem` | Theme, color, type, key-color tokens |
 | `core:ui` | Shared composables, `tutorial.TourAnchor` keys for the [Onboard](https://github.com/ThomasKiljanczykDev/Onboard) guided tour |
@@ -48,6 +48,13 @@ It is authoritative for design decisions.
 A `feature` module depends on `core`, never the reverse.
 A `core` module must not reference a `feature` module.
 `app` can depend on the two.
+
+The modules move to Kotlin Multiplatform (KMP) one at a time.
+[ADR 0001](docs/adr/0001-ios-with-kotlin-multiplatform.md) holds the plan and the order.
+A KMP module applies `openpiano.kmp.library`.
+The plugin adds an Android target, `iosArm64` and `iosSimulatorArm64`.
+Code in `commonMain` uses no `java.*` or `android.*` API.
+Kotlin/Native rejects a test name with `,`, `.`, `:` or `/` in backticks.
 
 ## Product flavors
 
@@ -132,7 +139,13 @@ Record the upstream commit, and do not edit a vendored file.
 ## Verification
 
 ```
-cd android && ./gradlew assembleFossDebug testFossDebugUnitTest :core:model:test detekt lint
+cd android && ./gradlew assembleFossDebug testFossDebugUnitTest testAndroidHostTest detekt lint
+```
+
+On macOS, also compile and test the iOS targets of the KMP modules:
+
+```
+cd android && ./gradlew compileKotlinIosArm64 iosSimulatorArm64Test
 ```
 
 `:app` has two flavors, so the unqualified `build`, `test`, `lint` and `detekt` tasks build and check the two flavors.
