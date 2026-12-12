@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A red "DEV" ribbon inside the 66 dp safe zone of the 108 dp adaptive icon. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#B71C1C"
+        android:pathData="M30,70L78,70L78,86L30,86Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M36,74L40,74L43,77L43,79L40,82L36,82ZM38,76L38,80L40,80L41,79L41,77L40,76ZM46,74L52,74L52,76L48,76L48,77L51,77L51,79L48,79L48,80L52,80L52,82L46,82ZM55,74L57,74L59,79L61,74L63,74L60,82L58,82Z" />
+</vector>

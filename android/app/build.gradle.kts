@@ -32,6 +32,7 @@ android {
         versionCode = AppVersion.versionCode
         versionName = AppVersion.versionName
         testInstrumentationRunner = "dev.thomas_kiljanczyk.openpiano.OpenPianoTestRunner"
+        manifestPlaceholders["appLabel"] = "OpenPiano"
     }
 
     signingConfigs {
@@ -67,6 +68,11 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Installs next to the store release.
+            applicationIdSuffix = ".debug"
+            manifestPlaceholders["appLabel"] = "OpenPiano Dev"
+        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
