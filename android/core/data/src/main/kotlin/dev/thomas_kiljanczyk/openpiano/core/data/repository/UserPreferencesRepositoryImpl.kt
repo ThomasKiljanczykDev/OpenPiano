@@ -7,6 +7,9 @@ import dev.thomas_kiljanczyk.openpiano.core.datastore.proto.UserPreferences
 import dev.thomas_kiljanczyk.openpiano.core.model.KeyLabelMode
 import dev.thomas_kiljanczyk.openpiano.core.model.ThemeMode
 import dev.thomas_kiljanczyk.openpiano.core.model.TouchHitTestMode
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesBinding
+import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -15,14 +18,14 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.retryWhen
 import java.io.IOException
-import javax.inject.Inject
 import dev.thomas_kiljanczyk.openpiano.core.datastore.proto.KeyLabelMode as KeyLabelModeProto
 import dev.thomas_kiljanczyk.openpiano.core.datastore.proto.ReverbState as ReverbStateProto
 import dev.thomas_kiljanczyk.openpiano.core.datastore.proto.ThemeMode as ThemeModeProto
 import dev.thomas_kiljanczyk.openpiano.core.datastore.proto.TouchHitTestMode as TouchHitTestModeProto
 
-class UserPreferencesRepositoryImpl @Inject constructor(private val dataStore: DataStore<UserPreferences>) :
-    UserPreferencesRepository {
+@SingleIn(AppScope::class)
+@ContributesBinding(AppScope::class)
+class UserPreferencesRepositoryImpl(private val dataStore: DataStore<UserPreferences>) : UserPreferencesRepository {
 
     private val preferences: Flow<UserPreferences> = flow {
         var emittedAny = false

@@ -37,7 +37,6 @@ import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.thomas_kiljanczyk.onboard.tour.tourAnchor
 import dev.thomas_kiljanczyk.openpiano.core.audio.AudioEngine
@@ -49,13 +48,14 @@ import dev.thomas_kiljanczyk.openpiano.core.ui.LandscapeLayout
 import dev.thomas_kiljanczyk.openpiano.core.ui.LockDisplayCutoutMode
 import dev.thomas_kiljanczyk.openpiano.core.ui.LockScreenOrientation
 import dev.thomas_kiljanczyk.openpiano.core.ui.tutorial.TourAnchor
+import dev.zacsweers.metrox.viewmodel.metroViewModel
 
 private val OVERVIEW_HEIGHT = 48.dp
 
 const val PIANO_KEYBOARD_TEST_TAG = "piano_keyboard"
 
 @Composable
-fun KeyboardRoute(viewModel: KeyboardViewModel = hiltViewModel(), onNavigateToSettings: () -> Unit) {
+fun KeyboardRoute(viewModel: KeyboardViewModel = metroViewModel(), onNavigateToSettings: () -> Unit) {
     LockScreenOrientation(ActivityInfo.SCREEN_ORIENTATION_USER_LANDSCAPE)
     LockDisplayCutoutMode(WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS)
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()

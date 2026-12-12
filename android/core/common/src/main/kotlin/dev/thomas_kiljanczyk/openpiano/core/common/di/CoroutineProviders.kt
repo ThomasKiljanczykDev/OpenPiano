@@ -1,18 +1,18 @@
 package dev.thomas_kiljanczyk.openpiano.core.common.di
 
-import dagger.Module
-import dagger.Provides
-import dagger.hilt.InstallIn
-import dagger.hilt.components.SingletonComponent
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.BindingContainer
+import dev.zacsweers.metro.ContributesTo
+import dev.zacsweers.metro.Provides
+import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import javax.inject.Singleton
 
-@Module
-@InstallIn(SingletonComponent::class)
-object CoroutineModule {
+@ContributesTo(AppScope::class)
+@BindingContainer
+object CoroutineProviders {
 
     @Provides
     @Dispatcher(OpenPianoDispatcher.Default)
@@ -23,7 +23,7 @@ object CoroutineModule {
     fun providesIoDispatcher(): CoroutineDispatcher = Dispatchers.IO
 
     @Provides
-    @Singleton
+    @SingleIn(AppScope::class)
     @ApplicationScope
     fun providesApplicationScope(
         @Dispatcher(OpenPianoDispatcher.Default) dispatcher: CoroutineDispatcher,

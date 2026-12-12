@@ -5,7 +5,7 @@ import java.util.Properties
 plugins {
     alias(libs.plugins.openpiano.android.application)
     alias(libs.plugins.openpiano.android.application.compose)
-    alias(libs.plugins.openpiano.android.hilt)
+    alias(libs.plugins.openpiano.metro)
     alias(libs.plugins.androidx.baselineprofile)
     alias(libs.plugins.google.services)
     alias(libs.plugins.firebase.crashlytics)
@@ -31,7 +31,7 @@ android {
         applicationId = "dev.thomas_kiljanczyk.openpiano"
         versionCode = AppVersion.versionCode
         versionName = AppVersion.versionName
-        testInstrumentationRunner = "dev.thomas_kiljanczyk.openpiano.HiltTestRunner"
+        testInstrumentationRunner = "dev.thomas_kiljanczyk.openpiano.OpenPianoTestRunner"
     }
 
     signingConfigs {
@@ -102,7 +102,7 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.process)
-    implementation(libs.androidx.hilt.navigation.compose)
+    implementation(libs.metrox.viewmodel.compose)
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.profileinstaller)
 
@@ -113,9 +113,6 @@ dependencies {
     androidTestImplementation(projects.feature.keyboard.impl)
     androidTestImplementation(libs.androidx.test.junit)
     androidTestImplementation(libs.androidx.test.runner)
-    androidTestImplementation(libs.hilt.android.testing)
-    "kspAndroidTest"(libs.hilt.compiler)
-    "kspAndroidTest"(libs.kotlin.metadata.jvm)
 
     baselineProfile(projects.baselineprofile)
 

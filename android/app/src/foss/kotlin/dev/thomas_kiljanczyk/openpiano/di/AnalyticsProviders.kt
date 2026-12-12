@@ -1,18 +1,16 @@
 package dev.thomas_kiljanczyk.openpiano.di
 
-import dagger.Module
-import dagger.Provides
-import dagger.hilt.InstallIn
-import dagger.hilt.components.SingletonComponent
 import dev.thomas_kiljanczyk.openpiano.core.analytics.AnalyticsHelper
 import dev.thomas_kiljanczyk.openpiano.core.analytics.NoOpAnalyticsHelper
-import javax.inject.Singleton
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.BindingContainer
+import dev.zacsweers.metro.ContributesTo
+import dev.zacsweers.metro.Provides
 
-@Module
-@InstallIn(SingletonComponent::class)
-internal object AnalyticsModule {
+@ContributesTo(AppScope::class)
+@BindingContainer
+internal object AnalyticsProviders {
 
     @Provides
-    @Singleton
     fun providesAnalyticsHelper(): AnalyticsHelper = NoOpAnalyticsHelper
 }

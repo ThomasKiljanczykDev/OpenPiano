@@ -5,14 +5,15 @@ plugins {
 group = "dev.thomas_kiljanczyk.openpiano.buildlogic"
 
 kotlin {
-    jvmToolchain(17)
+    // The Metro Gradle plugin is Java 21 bytecode. The Gradle daemon runs on Java 25.
+    jvmToolchain(21)
 }
 
 dependencies {
     compileOnly(libs.android.gradlePlugin)
     compileOnly(libs.kotlin.gradlePlugin)
     compileOnly(libs.kotlin.composeCompilerGradlePlugin)
-    compileOnly(libs.ksp.gradlePlugin)
+    compileOnly(libs.metro.gradlePlugin)
     compileOnly(libs.detekt.gradlePlugin)
 }
 
@@ -38,9 +39,9 @@ gradlePlugin {
             id = "openpiano.android.feature"
             implementationClass = "AndroidFeatureConventionPlugin"
         }
-        register("androidHilt") {
-            id = "openpiano.android.hilt"
-            implementationClass = "AndroidHiltConventionPlugin"
+        register("metro") {
+            id = "openpiano.metro"
+            implementationClass = "MetroConventionPlugin"
         }
         register("androidNative") {
             id = "openpiano.android.native"

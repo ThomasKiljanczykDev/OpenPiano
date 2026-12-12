@@ -10,7 +10,7 @@ class AndroidFeatureConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) = with(target) {
         pluginManager.apply("openpiano.android.library")
         pluginManager.apply("openpiano.android.library.compose")
-        pluginManager.apply("openpiano.android.hilt")
+        pluginManager.apply("openpiano.metro")
 
         extensions.configure<LibraryExtension> {
             defaultConfig.consumerProguardFiles("consumer-rules.pro")
@@ -20,7 +20,7 @@ class AndroidFeatureConventionPlugin : Plugin<Project> {
             add("implementation", project(":core:designsystem"))
             add("implementation", project(":core:ui"))
             add("implementation", project(":core:model"))
-            add("implementation", libs.findLibrary("androidx-hilt-navigation-compose").get())
+            add("implementation", libs.findLibrary("metrox-viewmodel-compose").get())
             add("implementation", libs.findLibrary("androidx-lifecycle-runtime-compose").get())
             add("implementation", libs.findLibrary("androidx-lifecycle-viewmodel-compose").get())
             add("implementation", libs.findLibrary("androidx-navigation-compose").get())

@@ -5,16 +5,18 @@ import dev.thomas_kiljanczyk.openpiano.core.common.allowingThreadDiskReads
 import dev.thomas_kiljanczyk.openpiano.core.common.di.ApplicationScope
 import dev.thomas_kiljanczyk.openpiano.core.data.repository.UserPreferencesRepository
 import dev.thomas_kiljanczyk.openpiano.core.model.ThemeMode
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
-import javax.inject.Inject
-import javax.inject.Singleton
 
-@Singleton
-class ThemeManager @Inject constructor(
+@SingleIn(AppScope::class)
+@Inject
+class ThemeManager(
     private val userPreferencesRepository: UserPreferencesRepository,
     @param:ApplicationScope private val scope: CoroutineScope,
 ) {

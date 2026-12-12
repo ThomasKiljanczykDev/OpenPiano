@@ -3,7 +3,6 @@ package dev.thomas_kiljanczyk.openpiano
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
@@ -15,9 +14,10 @@ import dev.thomas_kiljanczyk.openpiano.feature.settings.impl.navigation.navigate
 import dev.thomas_kiljanczyk.openpiano.feature.settings.impl.navigation.settingsScreen
 import dev.thomas_kiljanczyk.openpiano.tutorial.TutorialViewModel
 import dev.thomas_kiljanczyk.openpiano.tutorial.rememberTourSteps
+import dev.zacsweers.metrox.viewmodel.metroViewModel
 
 @Composable
-fun OpenPianoNavHost(tutorialViewModel: TutorialViewModel = hiltViewModel()) {
+fun OpenPianoNavHost(tutorialViewModel: TutorialViewModel = metroViewModel()) {
     val navController = rememberNavController()
     val tour = rememberTourState(rememberTourSteps(navController))
 

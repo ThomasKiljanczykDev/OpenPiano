@@ -11,24 +11,20 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
+import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import dagger.hilt.android.testing.HiltAndroidRule
-import dagger.hilt.android.testing.HiltAndroidTest
 import dev.thomas_kiljanczyk.onboard.tour.TourTestTags
 import dev.thomas_kiljanczyk.openpiano.core.model.tutorial.CURRENT_TUTORIAL_VERSION
 import dev.thomas_kiljanczyk.openpiano.core.testing.AudioEvent
-import dev.thomas_kiljanczyk.openpiano.core.testing.FakeAudioEngine
-import dev.thomas_kiljanczyk.openpiano.core.testing.FakeUserPreferencesRepository
 import dev.thomas_kiljanczyk.openpiano.feature.keyboard.impl.PIANO_KEYBOARD_TEST_TAG
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
-import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.ExternalResource
 import org.junit.rules.RuleChain
 import org.junit.runner.RunWith
-import javax.inject.Inject
 import dev.thomas_kiljanczyk.openpiano.feature.keyboard.impl.R as KeyboardR
 import dev.thomas_kiljanczyk.openpiano.feature.settings.impl.R as SettingsR
 
@@ -51,26 +47,25 @@ private val TITLES = listOf(
     R.string.tour_settings_replay_title,
 )
 
-@HiltAndroidTest
 @RunWith(AndroidJUnit4::class)
 class TutorialFlowTest {
 
-    private val hiltRule = HiltAndroidRule(this)
+    private val app: OpenPianoTestApplication = ApplicationProvider.getApplicationContext()
+
+    private val freshGraphRule = object : ExternalResource() {
+        override fun before() = app.resetGraph()
+    }
+
     private val composeRule = createAndroidComposeRule<MainActivity>()
 
     @get:Rule
-    val rules: RuleChain = RuleChain.outerRule(hiltRule).around(composeRule)
+    val rules: RuleChain = RuleChain.outerRule(freshGraphRule).around(composeRule)
 
-    @Inject
-    lateinit var repository: FakeUserPreferencesRepository
+    private val repository get() = app.graph.fakeRepository
 
-    @Inject
-    lateinit var engine: FakeAudioEngine
+    private val engine get() = app.graph.fakeAudioEngine
 
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
-
-    @Before
-    fun setUp() = hiltRule.inject()
 
     private fun str(id: Int, vararg args: Any) = context.getString(id, *args)
 

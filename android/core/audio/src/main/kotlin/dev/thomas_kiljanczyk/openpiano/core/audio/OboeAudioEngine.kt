@@ -2,12 +2,14 @@ package dev.thomas_kiljanczyk.openpiano.core.audio
 
 import android.content.Context
 import android.util.Log
-import dagger.hilt.android.qualifiers.ApplicationContext
 import dev.thomas_kiljanczyk.openpiano.core.common.allowingThreadDiskReads
 import dev.thomas_kiljanczyk.openpiano.core.common.di.ApplicationScope
 import dev.thomas_kiljanczyk.openpiano.core.common.di.Dispatcher
 import dev.thomas_kiljanczyk.openpiano.core.common.di.OpenPianoDispatcher
 import dev.thomas_kiljanczyk.openpiano.core.model.MidiMessage
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesBinding
+import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -17,8 +19,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import java.io.IOException
-import javax.inject.Inject
-import javax.inject.Singleton
 
 private const val TAG = "OpenPianoAudio"
 private const val SOUND_FONT_ASSET = "piano.sf3"
@@ -28,9 +28,10 @@ private const val CC_ALL_NOTES_OFF = 123
 private const val START_ATTEMPTS = 4
 private const val START_RETRY_BASE_MS = 250L
 
-@Singleton
-class OboeAudioEngine @Inject constructor(
-    @param:ApplicationContext private val context: Context,
+@SingleIn(AppScope::class)
+@ContributesBinding(AppScope::class)
+class OboeAudioEngine(
+    private val context: Context,
     @param:ApplicationScope private val scope: CoroutineScope,
     @param:Dispatcher(OpenPianoDispatcher.IO) private val ioDispatcher: CoroutineDispatcher,
 ) : AudioEngine {

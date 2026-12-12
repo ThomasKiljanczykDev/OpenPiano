@@ -1,6 +1,6 @@
 package dev.thomas_kiljanczyk.openpiano.core.common.di
 
-import javax.inject.Qualifier
+import dev.zacsweers.metro.Qualifier
 
 enum class OpenPianoDispatcher {
     Default,
