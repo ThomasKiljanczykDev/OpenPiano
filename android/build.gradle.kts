@@ -8,6 +8,7 @@ plugins {
     alias(libs.plugins.android.lint) apply false
     alias(libs.plugins.kotlin.compose) apply false
     alias(libs.plugins.metro) apply false
+    alias(libs.plugins.jetbrains.compose) apply false
     alias(libs.plugins.detekt) apply false
     alias(libs.plugins.wire) apply false
 }
