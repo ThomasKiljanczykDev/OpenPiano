@@ -39,7 +39,7 @@ It is authoritative for design decisions.
 | `core:audio-android` | Android only. Oboe, JNI, `OboeAudioEngine`, SF3 asset. Its CMake build links the engine from `core:audio` |
 | `core:analytics` | KMP (Android, iOS). `AnalyticsHelper` interface. No Firebase dependency. See [Product flavors](#product-flavors) |
 | `core:midi` | KMP (Android, iOS). `MidiOutputPort` in `commonMain`. `UsbMidiOutputPort` in `androidMain` |
-| `core:testing` | Shared test utilities |
+| `core:testing` | KMP (Android, iOS). Fakes in `commonMain`. `MainDispatcherRule` (JUnit) in `androidMain` |
 | `feature:keyboard:impl` | KMP with Compose Multiplatform. Compose keyboard, `KeyboardViewModel`, navigation. Touch size and the window lock in `androidMain` |
 | `feature:settings:impl` | KMP with Compose Multiplatform. Settings screen, `LocaleManager`. Strings and icons in `composeResources`. `locale_config.xml` and `SupportedLanguages` in `androidMain` |
 | `app` | `OpenPianoApplication`, `MainActivity`, NavHost |

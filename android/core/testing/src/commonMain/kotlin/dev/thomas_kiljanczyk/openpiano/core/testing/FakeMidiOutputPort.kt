@@ -4,6 +4,7 @@ import dev.thomas_kiljanczyk.openpiano.core.midi.MidiOutputPort
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 
 sealed interface MidiOutputEvent {
     data class NoteOn(
@@ -18,27 +19,29 @@ sealed interface MidiOutputEvent {
 
 class FakeMidiOutputPort : MidiOutputPort {
     private val connected = MutableStateFlow(false)
-    private val recorded = mutableListOf<MidiOutputEvent>()
+    private val recorded = MutableStateFlow<List<MidiOutputEvent>>(emptyList())
 
     override val isConnected: StateFlow<Boolean> = connected.asStateFlow()
 
-    val events: List<MidiOutputEvent> get() = synchronized(recorded) { recorded.toList() }
+    val events: List<MidiOutputEvent> get() = recorded.value
 
     fun setConnected(value: Boolean) {
         connected.value = value
     }
 
-    fun clear() = synchronized(recorded) { recorded.clear() }
+    fun clear() {
+        recorded.value = emptyList()
+    }
 
     override fun noteOn(note: Int, velocity: Int) {
-        synchronized(recorded) { recorded.add(MidiOutputEvent.NoteOn(note, velocity)) }
+        recorded.update { it + MidiOutputEvent.NoteOn(note, velocity) }
     }
 
     override fun noteOff(note: Int) {
-        synchronized(recorded) { recorded.add(MidiOutputEvent.NoteOff(note)) }
+        recorded.update { it + MidiOutputEvent.NoteOff(note) }
     }
 
     override fun allNotesOff() {
-        synchronized(recorded) { recorded.add(MidiOutputEvent.AllNotesOff) }
+        recorded.update { it + MidiOutputEvent.AllNotesOff }
     }
 }
