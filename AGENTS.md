@@ -30,14 +30,14 @@ It is authoritative for design decisions.
 | Module | Contents |
 |---|---|
 | `core:model` | KMP (Android, iOS). `MidiMessage`, `Note`, `Piano`, `KeyboardLayout`, `KeyLabelMode`. Code only in `commonMain` |
-| `core:common` | Dispatcher qualifiers, `@ApplicationScope`, `allowingThreadDiskReads` StrictMode scoping helper |
+| `core:common` | KMP (Android, iOS). Dispatcher qualifiers, `@ApplicationScope`, `ioDispatcher`, `logWarning`. `allowingThreadDiskReads` StrictMode helper in `androidMain` |
 | `core:designsystem` | Theme, color, type, key-color tokens |
 | `core:ui` | Shared composables, `tutorial.TourAnchor` keys for the [Onboard](https://github.com/ThomasKiljanczykDev/Onboard) guided tour |
 | `core:datastore-proto` | KMP (Android, iOS). `user_preferences.proto`, Wire-generated Kotlin, the Okio serializer and the DataStore factory |
-| `core:data` | `UserPreferencesRepository` over DataStore |
+| `core:data` | KMP (Android, iOS). `UserPreferencesRepository` over DataStore. The Android DataStore file and `AndroidTouchAreaSupport` are in `androidMain` |
 | `core:audio` | Oboe, TSF and JNI. `AudioEngine` interface, `OboeAudioEngine`, SF3 asset |
-| `core:analytics` | `AnalyticsHelper` interface. No Firebase dependency. See [Product flavors](#product-flavors) |
-| `core:midi` | MIDI input and output |
+| `core:analytics` | KMP (Android, iOS). `AnalyticsHelper` interface. No Firebase dependency. See [Product flavors](#product-flavors) |
+| `core:midi` | KMP (Android, iOS). `MidiOutputPort` in `commonMain`. `UsbMidiOutputPort` in `androidMain` |
 | `core:testing` | Shared test utilities |
 | `feature:keyboard:impl` | Compose keyboard, `KeyboardViewModel`, navigation |
 | `feature:settings:impl` | Settings screen, `LocaleManager` |
