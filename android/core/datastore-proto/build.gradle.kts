@@ -1,29 +1,24 @@
-import com.google.protobuf.gradle.ProtobufExtension
-
 plugins {
-    alias(libs.plugins.openpiano.android.library)
-    alias(libs.plugins.protobuf)
+    alias(libs.plugins.openpiano.kmp.library)
+    alias(libs.plugins.wire)
 }
 
-android {
-    namespace = "dev.thomas_kiljanczyk.openpiano.core.datastore.proto"
-}
-
-extensions.configure<ProtobufExtension> {
-    protoc {
-        artifact = libs.protobuf.protoc.get().toString()
+kotlin {
+    android {
+        namespace = "dev.thomas_kiljanczyk.openpiano.core.datastore.proto"
     }
-    generateProtoTasks {
-        all().forEach { task ->
-            task.builtins {
-                register("java") { option("lite") }
-                register("kotlin") { option("lite") }
-            }
+
+    sourceSets {
+        commonMain.dependencies {
+            api(libs.androidx.datastore.core.okio)
+            api(libs.okio)
+        }
+        commonTest.dependencies {
+            implementation(libs.kotlinx.coroutines.test)
         }
     }
 }
 
-dependencies {
-    api(libs.protobuf.kotlin.lite)
-    api(libs.androidx.datastore)
+wire {
+    kotlin {}
 }

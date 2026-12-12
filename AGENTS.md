@@ -33,7 +33,7 @@ It is authoritative for design decisions.
 | `core:common` | Dispatcher qualifiers, `@ApplicationScope`, `allowingThreadDiskReads` StrictMode scoping helper |
 | `core:designsystem` | Theme, color, type, key-color tokens |
 | `core:ui` | Shared composables, `tutorial.TourAnchor` keys for the [Onboard](https://github.com/ThomasKiljanczykDev/Onboard) guided tour |
-| `core:datastore-proto` | `user_preferences.proto` and its serializer |
+| `core:datastore-proto` | KMP (Android, iOS). `user_preferences.proto`, Wire-generated Kotlin, the Okio serializer and the DataStore factory |
 | `core:data` | `UserPreferencesRepository` over DataStore |
 | `core:audio` | Oboe, TSF and JNI. `AudioEngine` interface, `OboeAudioEngine`, Hilt module, SF3 asset |
 | `core:analytics` | `AnalyticsHelper` interface. No Firebase dependency. See [Product flavors](#product-flavors) |

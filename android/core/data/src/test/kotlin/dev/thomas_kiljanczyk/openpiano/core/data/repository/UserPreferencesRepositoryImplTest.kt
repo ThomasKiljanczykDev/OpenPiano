@@ -1,11 +1,10 @@
 package dev.thomas_kiljanczyk.openpiano.core.data.repository
 
 import androidx.datastore.core.DataStore
-import androidx.datastore.core.DataStoreFactory
 import app.cash.turbine.test
 import dev.thomas_kiljanczyk.openpiano.core.data.model.KeyboardSettings
 import dev.thomas_kiljanczyk.openpiano.core.datastore.proto.UserPreferences
-import dev.thomas_kiljanczyk.openpiano.core.datastore.proto.UserPreferencesSerializer
+import dev.thomas_kiljanczyk.openpiano.core.datastore.proto.userPreferencesDataStore
 import dev.thomas_kiljanczyk.openpiano.core.model.KeyLabelMode
 import dev.thomas_kiljanczyk.openpiano.core.model.Piano
 import dev.thomas_kiljanczyk.openpiano.core.model.ThemeMode
@@ -15,6 +14,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
+import okio.FileSystem
+import okio.Path.Companion.toOkioPath
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Rule
@@ -27,10 +28,10 @@ class UserPreferencesRepositoryImplTest {
     @get:Rule
     val temporaryFolder = TemporaryFolder()
 
-    private fun TestScope.dataStore(): DataStore<UserPreferences> = DataStoreFactory.create(
-        serializer = UserPreferencesSerializer,
+    private fun TestScope.dataStore(): DataStore<UserPreferences> = userPreferencesDataStore(
+        fileSystem = FileSystem.SYSTEM,
         scope = backgroundScope,
-        produceFile = { temporaryFolder.newFile("user_preferences.pb") },
+        producePath = { temporaryFolder.root.toOkioPath() / "user_preferences.pb" },
     )
 
     private fun TestScope.repository(): UserPreferencesRepository = UserPreferencesRepositoryImpl(dataStore())
@@ -240,11 +241,11 @@ class UserPreferencesRepositoryImplTest {
     fun `out of range stored values are clamped on read`() = runTest {
         val dataStore = dataStore()
         dataStore.updateData {
-            it.toBuilder()
-                .setVisibleWhiteKeys(999)
-                .setLowestNote(Piano.HIGHEST_MIDI)
-                .setAreaOverlapThresholdPercent(999)
-                .build()
+            it.copy(
+                visible_white_keys = 999,
+                lowest_note = Piano.HIGHEST_MIDI,
+                area_overlap_threshold_percent = 999,
+            )
         }
 
         UserPreferencesRepositoryImpl(dataStore).keyboardSettings.test {
@@ -263,7 +264,7 @@ class UserPreferencesRepositoryImplTest {
 
     @Test
     fun `read failure emits defaults then recovers once reads succeed`() = runTest {
-        val stored = UserPreferences.newBuilder().setVisibleWhiteKeys(14).build()
+        val stored = UserPreferences(visible_white_keys = 14)
         var failuresLeft = 2
         val flaky = object : DataStore<UserPreferences> {
             override val data: Flow<UserPreferences> = flow {
@@ -289,7 +290,7 @@ class UserPreferencesRepositoryImplTest {
     @Test
     fun `write failure does not throw`() = runTest {
         val failing = object : DataStore<UserPreferences> {
-            override val data: Flow<UserPreferences> = flow { emit(UserPreferences.getDefaultInstance()) }
+            override val data: Flow<UserPreferences> = flow { emit(UserPreferences()) }
 
             override suspend fun updateData(
                 transform: suspend (t: UserPreferences) -> UserPreferences,
