@@ -190,6 +190,9 @@ jobs:
             fi
           done
 
+      - name: Check foss for Firebase
+        run: ../.github/scripts/check-no-firebase.sh app/build/outputs/apk/foss/release/*.apk
+
       - name: Collect artifacts
         id: artifacts
         run: |

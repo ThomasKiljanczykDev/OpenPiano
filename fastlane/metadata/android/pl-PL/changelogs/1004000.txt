@@ -1,0 +1,1 @@
+• Wewnętrzna przebudowa kodu aplikacji. Aplikacja działa tak jak wcześniej

@@ -2,7 +2,7 @@ package dev.thomas_kiljanczyk.openpiano.buildlogic
 
 object AppVersion {
     const val MAJOR = 1
-    const val MINOR = 3
+    const val MINOR = 4
     const val PATCH = 0
 
     /*

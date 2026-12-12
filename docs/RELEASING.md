@@ -42,6 +42,7 @@ The `version` job prints the version code.
 - `changelogs` fails when a locale has no `changelogs/<versionCode>.txt`.
 - `build` signs with the release keystore.
   It fails when an APK or AAB is unsigned or carries the debug certificate.
+  It fails when the `foss` APK holds Firebase or Google Play services code (`.github/scripts/check-no-firebase.sh`).
   It uploads `OpenPiano-<version>-{foss,play}.{apk,aab}` and `OpenPiano-<version>-{foss,play}-symbols.zip`.
 - `play` waits for the approval of a `production` reviewer.
   With `dry_run` on, `play` runs `supply --validate_only`: Play validates the edit, then discards it.
