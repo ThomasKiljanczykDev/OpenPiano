@@ -62,6 +62,8 @@ Kotlin/Native rejects a test name with `,`, `.`, `:` or `/` in backticks.
 
 `app` builds two flavors on the `distribution` dimension.
 The two flavors share the applicationId `dev.thomas_kiljanczyk.openpiano`.
+A debug build appends `.debug` to the applicationId, has the label `OpenPiano Dev`, and a launcher icon with a DEV ribbon.
+It installs next to a store release.
 
 - `foss` has no Firebase dependency.
   It is the default for local development and most CI jobs (`assembleFossDebug`, `testFossDebugUnitTest`).
@@ -72,6 +74,7 @@ The two flavors share the applicationId `dev.thomas_kiljanczyk.openpiano`.
   It sends no custom events and no advertising ID.
   Crashlytics sends crash and NDK native-crash reports, and is off in debug builds.
   `play` needs a real `app/src/play/google-services.json` from your own Firebase project.
+  The file needs a client for `dev.thomas_kiljanczyk.openpiano` and one for `dev.thomas_kiljanczyk.openpiano.debug`.
   The file is gitignored.
 
 Flavor-specific code is in `app/src/play/kotlin/...` and `app/src/foss/kotlin/...`.

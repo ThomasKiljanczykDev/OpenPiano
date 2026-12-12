@@ -1,5 +1,4 @@
 <resources>
-    <string name="app_name">OpenPiano</string>
     <string name="tour_keyboard_welcome_title">Te damos la bienvenida a OpenPiano</string>
     <string name="tour_keyboard_welcome_body">Un breve recorrido por el teclado y sus ajustes. Puedes omitirlo en cualquier momento.</string>
     <string name="tour_keyboard_keys_title">Toca las teclas</string>

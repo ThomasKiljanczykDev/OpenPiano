@@ -1,5 +1,4 @@
 <resources>
-    <string name="app_name">OpenPiano</string>
     <string name="tour_keyboard_welcome_title">Welcome to OpenPiano</string>
     <string name="tour_keyboard_welcome_body">A quick tour of the keyboard and its settings. You can skip it at any time.</string>
     <string name="tour_keyboard_keys_title">Play the keys</string>
