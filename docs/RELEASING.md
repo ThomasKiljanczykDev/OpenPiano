@@ -14,7 +14,7 @@ No user gets the release until you roll out the draft in Play Console.
 
    ```
    python3 fastlane/validate_metadata.py --version-code <versionCode>
-   cd android && ./gradlew assembleFossDebug testFossDebugUnitTest :core:model:test detekt lint
+   cd android && ./gradlew assembleFossDebug testFossDebugUnitTest testAndroidHostTest detekt lint
    ```
 
 4. Merge the two changes to `main` in one pull request.

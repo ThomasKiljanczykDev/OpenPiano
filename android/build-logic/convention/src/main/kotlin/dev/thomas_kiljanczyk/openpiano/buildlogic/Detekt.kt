@@ -24,6 +24,13 @@ fun Project.configureDetekt() {
             "src/test/java",
             "src/androidTest/kotlin",
             "src/androidTest/java",
+            "src/commonMain/kotlin",
+            "src/commonTest/kotlin",
+            "src/androidMain/kotlin",
+            "src/androidHostTest/kotlin",
+            "src/androidDeviceTest/kotlin",
+            "src/iosMain/kotlin",
+            "src/iosTest/kotlin",
         )
     }
 

@@ -12,7 +12,7 @@ object Note {
 
     fun pitchClass(midi: Int): Int = midi.mod(SEMITONES_PER_OCTAVE)
 
-    fun octave(midi: Int): Int = Math.floorDiv(midi, SEMITONES_PER_OCTAVE) - 1
+    fun octave(midi: Int): Int = midi.floorDiv(SEMITONES_PER_OCTAVE) - 1
 
     fun isBlack(midi: Int): Boolean = BLACK[pitchClass(midi)]
 

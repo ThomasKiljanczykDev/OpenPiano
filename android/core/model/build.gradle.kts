@@ -1,13 +1,9 @@
 plugins {
-    alias(libs.plugins.kotlin.jvm)
-    alias(libs.plugins.openpiano.kotlin.quality)
+    alias(libs.plugins.openpiano.kmp.library)
 }
 
 kotlin {
-    jvmToolchain(17)
-    compilerOptions.allWarningsAsErrors.set(true)
-}
-
-dependencies {
-    testImplementation(libs.kotlin.test)
+    android {
+        namespace = "dev.thomas_kiljanczyk.openpiano.core.model"
+    }
 }

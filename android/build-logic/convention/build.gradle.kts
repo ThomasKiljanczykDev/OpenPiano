@@ -46,6 +46,10 @@ gradlePlugin {
             id = "openpiano.android.native"
             implementationClass = "AndroidNativeConventionPlugin"
         }
+        register("kmpLibrary") {
+            id = "openpiano.kmp.library"
+            implementationClass = "KmpLibraryConventionPlugin"
+        }
         register("kotlinQuality") {
             id = "openpiano.kotlin.quality"
             implementationClass = "KotlinQualityConventionPlugin"
