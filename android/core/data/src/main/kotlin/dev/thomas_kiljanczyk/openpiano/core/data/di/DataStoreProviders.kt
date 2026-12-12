@@ -3,32 +3,31 @@ package dev.thomas_kiljanczyk.openpiano.core.data.di
 import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.dataStoreFile
-import dagger.Module
-import dagger.Provides
-import dagger.hilt.InstallIn
-import dagger.hilt.android.qualifiers.ApplicationContext
-import dagger.hilt.components.SingletonComponent
 import dev.thomas_kiljanczyk.openpiano.core.common.di.ApplicationScope
 import dev.thomas_kiljanczyk.openpiano.core.common.di.Dispatcher
 import dev.thomas_kiljanczyk.openpiano.core.common.di.OpenPianoDispatcher
 import dev.thomas_kiljanczyk.openpiano.core.datastore.proto.USER_PREFERENCES_FILE
 import dev.thomas_kiljanczyk.openpiano.core.datastore.proto.UserPreferences
 import dev.thomas_kiljanczyk.openpiano.core.datastore.proto.userPreferencesDataStore
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.BindingContainer
+import dev.zacsweers.metro.ContributesTo
+import dev.zacsweers.metro.Provides
+import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.plus
 import okio.FileSystem
 import okio.Path.Companion.toOkioPath
-import javax.inject.Singleton
 
-@Module
-@InstallIn(SingletonComponent::class)
-object DataStoreModule {
+@ContributesTo(AppScope::class)
+@BindingContainer
+object DataStoreProviders {
 
     @Provides
-    @Singleton
+    @SingleIn(AppScope::class)
     fun providesUserPreferencesDataStore(
-        @ApplicationContext context: Context,
+        context: Context,
         @Dispatcher(OpenPianoDispatcher.IO) dispatcher: CoroutineDispatcher,
         @ApplicationScope scope: CoroutineScope,
     ): DataStore<UserPreferences> = userPreferencesDataStore(

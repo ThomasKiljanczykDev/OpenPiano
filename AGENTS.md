@@ -35,7 +35,7 @@ It is authoritative for design decisions.
 | `core:ui` | Shared composables, `tutorial.TourAnchor` keys for the [Onboard](https://github.com/ThomasKiljanczykDev/Onboard) guided tour |
 | `core:datastore-proto` | KMP (Android, iOS). `user_preferences.proto`, Wire-generated Kotlin, the Okio serializer and the DataStore factory |
 | `core:data` | `UserPreferencesRepository` over DataStore |
-| `core:audio` | Oboe, TSF and JNI. `AudioEngine` interface, `OboeAudioEngine`, Hilt module, SF3 asset |
+| `core:audio` | Oboe, TSF and JNI. `AudioEngine` interface, `OboeAudioEngine`, SF3 asset |
 | `core:analytics` | `AnalyticsHelper` interface. No Firebase dependency. See [Product flavors](#product-flavors) |
 | `core:midi` | MIDI input and output |
 | `core:testing` | Shared test utilities |
@@ -73,13 +73,27 @@ The two flavors share the applicationId `dev.thomas_kiljanczyk.openpiano`.
   The file is gitignored.
 
 Flavor-specific code is in `app/src/play/kotlin/...` and `app/src/foss/kotlin/...`.
-Each flavor has a Hilt `di/AnalyticsModule.kt` that binds the `AnalyticsHelper` interface from `core:analytics`:
+Each flavor has a Metro `di/AnalyticsProviders.kt` binding container
+for the `AnalyticsHelper` interface from `core:analytics`:
 
 - `play` binds a `FirebaseAnalyticsHelper` that wraps `FirebaseAnalytics`.
 - `foss` binds a `NoOpAnalyticsHelper`.
 
 `core:analytics` has no Firebase dependency.
 Only the `play` source set of `app` uses the Firebase SDK.
+
+## Dependency injection
+
+[Metro](https://github.com/ZacSweers/metro) is the DI framework.
+[ADR 0003](docs/adr/0003-metro-dependency-injection.md) records the rules.
+
+- A module that contributes bindings applies `openpiano.metro`.
+- An implementation class uses `@ContributesBinding(AppScope::class)`.
+  A singleton also uses `@SingleIn(AppScope::class)`.
+- A provider is a `@ContributesTo(AppScope::class) @BindingContainer object`.
+- A ViewModel uses `@ViewModelKey @ContributesIntoMap(AppScope::class)`. A screen gets it with `metroViewModel()`.
+- `AppGraph` in `app` creates the graph from the application `Context`.
+  Instrumented tests use `TestAppGraph`, which excludes production bindings and adds fakes.
 
 ## Conventions
 

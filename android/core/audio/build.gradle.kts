@@ -1,7 +1,7 @@
 plugins {
     alias(libs.plugins.openpiano.android.library)
     alias(libs.plugins.openpiano.android.native)
-    alias(libs.plugins.openpiano.android.hilt)
+    alias(libs.plugins.openpiano.metro)
 }
 
 android {

@@ -2,12 +2,14 @@ package dev.thomas_kiljanczyk.openpiano.feature.keyboard.impl
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.thomas_kiljanczyk.openpiano.core.audio.AudioEngine
 import dev.thomas_kiljanczyk.openpiano.core.data.repository.UserPreferencesRepository
 import dev.thomas_kiljanczyk.openpiano.core.data.touch.TouchAreaSupport
 import dev.thomas_kiljanczyk.openpiano.core.midi.MidiOutputPort
 import dev.thomas_kiljanczyk.openpiano.core.model.Piano
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesIntoMap
+import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -16,15 +18,15 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 /**
  * Settings mostly shape the layout; the pointer handler calls [AudioEngine] and [MidiOutputPort]
  * directly for notes, so no dispatcher hop or recomposition sits in the latency path. Reverb is
  * the one setting that must still reach the audio engine, so this class forwards it as it changes.
  */
-@HiltViewModel
-class KeyboardViewModel @Inject constructor(
+@ViewModelKey
+@ContributesIntoMap(AppScope::class)
+class KeyboardViewModel(
     private val settingsRepository: UserPreferencesRepository,
     val audioEngine: AudioEngine,
     val midiOutputPort: MidiOutputPort,

@@ -4,10 +4,13 @@ import android.content.Context
 import android.hardware.input.InputManager
 import android.view.InputDevice
 import android.view.MotionEvent
-import dagger.hilt.android.qualifiers.ApplicationContext
-import javax.inject.Inject
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesBinding
+import dev.zacsweers.metro.SingleIn
 
-class AndroidTouchAreaSupport @Inject constructor(@ApplicationContext context: Context) : TouchAreaSupport {
+@SingleIn(AppScope::class)
+@ContributesBinding(AppScope::class)
+class AndroidTouchAreaSupport(context: Context) : TouchAreaSupport {
 
     override val isSupported: Boolean = run {
         val inputManager = context.getSystemService(Context.INPUT_SERVICE) as? InputManager

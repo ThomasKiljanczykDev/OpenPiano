@@ -1,6 +1,6 @@
 plugins {
     alias(libs.plugins.openpiano.android.library)
-    alias(libs.plugins.openpiano.android.hilt)
+    alias(libs.plugins.openpiano.metro)
 }
 
 android {
@@ -8,6 +8,7 @@ android {
 }
 
 dependencies {
+    implementation(libs.androidx.annotation)
     api(projects.core.model)
     implementation(projects.core.common)
     implementation(libs.kotlinx.coroutines.android)

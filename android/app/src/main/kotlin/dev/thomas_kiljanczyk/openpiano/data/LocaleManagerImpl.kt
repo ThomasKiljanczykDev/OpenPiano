@@ -6,25 +6,26 @@ import android.os.Build
 import android.os.LocaleList
 import androidx.annotation.RequiresApi
 import androidx.appcompat.app.AppCompatDelegate
-import dagger.hilt.android.qualifiers.ApplicationContext
 import dev.thomas_kiljanczyk.openpiano.core.common.di.ApplicationScope
 import dev.thomas_kiljanczyk.openpiano.core.data.repository.UserPreferencesRepository
 import dev.thomas_kiljanczyk.openpiano.feature.settings.impl.domain.LanguageOption
 import dev.thomas_kiljanczyk.openpiano.feature.settings.impl.domain.SupportedLanguages
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesBinding
+import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
-import javax.inject.Inject
-import javax.inject.Singleton
 import dev.thomas_kiljanczyk.openpiano.feature.settings.impl.domain.LocaleManager as LocaleManagerInterface
 
 /**
  * Below API 33 an explicit user choice is persisted in [UserPreferencesRepository]; otherwise the device
  * language is re-resolved on every start. On 33+ the framework owns the choice.
  */
-@Singleton
-class LocaleManagerImpl @Inject constructor(
-    @param:ApplicationContext private val context: Context,
+@SingleIn(AppScope::class)
+@ContributesBinding(AppScope::class)
+class LocaleManagerImpl(
+    private val context: Context,
     private val userPreferencesRepository: UserPreferencesRepository,
     @param:ApplicationScope private val scope: CoroutineScope,
 ) : LocaleManagerInterface {

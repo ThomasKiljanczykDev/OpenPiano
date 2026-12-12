@@ -8,28 +8,14 @@ import android.provider.Settings
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
-import dagger.hilt.android.HiltAndroidApp
-import dev.thomas_kiljanczyk.openpiano.core.analytics.AnalyticsHelper
-import dev.thomas_kiljanczyk.openpiano.core.audio.AudioEngine
 import dev.thomas_kiljanczyk.openpiano.core.common.allowingThreadDiskReads
-import dev.thomas_kiljanczyk.openpiano.data.LocaleManagerImpl
-import dev.thomas_kiljanczyk.openpiano.data.ThemeManager
-import javax.inject.Inject
+import dev.thomas_kiljanczyk.openpiano.di.AppGraph
+import dev.thomas_kiljanczyk.openpiano.di.OpenPianoGraph
+import dev.zacsweers.metro.createGraphFactory
 
-@HiltAndroidApp
-class OpenPianoApplication : Application() {
+open class OpenPianoApplication : Application() {
 
-    @Inject
-    lateinit var localeManager: LocaleManagerImpl
-
-    @Inject
-    lateinit var themeManager: ThemeManager
-
-    @Inject
-    lateinit var analyticsHelper: AnalyticsHelper
-
-    @Inject
-    lateinit var audioEngine: AudioEngine
+    open val graph: OpenPianoGraph by lazy { createGraphFactory<AppGraph.Factory>().create(this) }
 
     override fun onCreate() {
         super.onCreate()
@@ -44,13 +30,14 @@ class OpenPianoApplication : Application() {
         val isRunningInFirebaseTestLab = allowingThreadDiskReads {
             Settings.System.getString(contentResolver, "firebase.test.lab") == "true"
         }
-        analyticsHelper.setCollectionEnabled(!isDebuggable && !isRunningInFirebaseTestLab)
+        graph.analyticsHelper.setCollectionEnabled(!isDebuggable && !isRunningInFirebaseTestLab)
 
-        localeManager.applyLocaleOnStartup()
-        themeManager.applyThemeOnStartup()
+        graph.localeManager.applyLocaleOnStartup()
+        graph.themeManager.applyThemeOnStartup()
 
         // Process-scoped, not per-activity: a finishing activity's onStop can land after its
         // replacement's onStart and would stop the stream under the visible one.
+        val audioEngine = graph.audioEngine
         ProcessLifecycleOwner.get().lifecycle.addObserver(
             object : DefaultLifecycleObserver {
                 override fun onStart(owner: LifecycleOwner) = audioEngine.start()

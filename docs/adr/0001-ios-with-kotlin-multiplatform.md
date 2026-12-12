@@ -84,7 +84,7 @@ Native code owns only the parts that the platform owns: audio output, MIDI trans
   Wire replaces protobuf-javalite.
 - `datastore-core` reads the file through `OkioStorage` and an `OkioSerializer`.
   The file path does not change.
-- A test reads a settings file that release 1.3.0 wrote.
+- The app is in internal testing. A storage change needs no migration of stored settings.
 
 ### UI and resources
 
@@ -167,7 +167,6 @@ Stage 2:
 
 ### Release 1.4.0 criteria
 
-- The app shall keep the settings of release 1.3.0, and a test shall prove it.
 - The touch-to-sound latency shall not exceed the latency of release 1.3.0 on a Pixel 9.
 - The baseline profile shall match the 1.4.0 code.
 - The `foss` APK shall contain no Firebase code.
@@ -190,7 +189,7 @@ The Oboe path on Android has measured latency, so the iOS work adds a backend an
 Hilt has no KMP support.
 Metro 1.6 supports Kotlin 2.5 and iOS.
 The official DataStore KMP support covers only Preferences.
-Wire reads the binary format of the existing settings file.
+Wire keeps the `.proto` schema and supports iOS.
 SKIE does not support Kotlin 2.5, and Swift export is Beta and works only on iOS 18 and later.
 iOS has no documented USB MIDI device mode, so iOS uses network and BLE transports.
 The KMP library plugin has no product flavors and no CMake support, so flavors and Oboe stay in Android modules.

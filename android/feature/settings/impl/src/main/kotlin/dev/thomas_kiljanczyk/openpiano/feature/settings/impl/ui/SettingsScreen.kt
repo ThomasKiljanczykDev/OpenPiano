@@ -35,7 +35,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.thomas_kiljanczyk.onboard.tour.LocalTourState
@@ -48,6 +47,7 @@ import dev.thomas_kiljanczyk.openpiano.core.ui.tutorial.TourAnchor
 import dev.thomas_kiljanczyk.openpiano.feature.settings.impl.R
 import dev.thomas_kiljanczyk.openpiano.feature.settings.impl.domain.LanguageOption
 import dev.thomas_kiljanczyk.openpiano.feature.settings.impl.domain.SupportedLanguages
+import dev.zacsweers.metrox.viewmodel.metroViewModel
 
 private const val DONATE_URL = "https://buymeacoffee.com/thomas.kiljanczyk.dev"
 private const val PRIVACY_POLICY_URL = "https://thomaskiljanczykdev.github.io/OpenPiano/privacy/"
@@ -55,7 +55,7 @@ private const val PRIVACY_POLICY_URL = "https://thomaskiljanczykdev.github.io/Op
 private val ReadableMaxWidth = 640.dp
 
 @Composable
-fun SettingsRoute(viewModel: SettingsViewModel = hiltViewModel(), onNavigateUp: () -> Unit) {
+fun SettingsRoute(viewModel: SettingsViewModel = metroViewModel(), onNavigateUp: () -> Unit) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     // The app locale can change outside this screen (system App language, backup restore).
     LifecycleResumeEffect(LocalConfiguration.current.locales) {

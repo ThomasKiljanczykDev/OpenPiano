@@ -6,22 +6,25 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.layout.Box
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
-import dagger.hilt.android.AndroidEntryPoint
 import dev.thomas_kiljanczyk.openpiano.core.designsystem.theme.OpenPianoTheme
+import dev.zacsweers.metrox.viewmodel.LocalMetroViewModelFactory
 
-@AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        val viewModelFactory = (application as OpenPianoApplication).graph.metroViewModelFactory
         setContent {
-            OpenPianoTheme {
-                Box(modifier = Modifier.semantics { testTagsAsResourceId = true }) {
-                    OpenPianoNavHost()
+            CompositionLocalProvider(LocalMetroViewModelFactory provides viewModelFactory) {
+                OpenPianoTheme {
+                    Box(modifier = Modifier.semantics { testTagsAsResourceId = true }) {
+                        OpenPianoNavHost()
+                    }
                 }
             }
         }
