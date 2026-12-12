@@ -31,8 +31,8 @@ It is authoritative for design decisions.
 |---|---|
 | `core:model` | KMP (Android, iOS). `MidiMessage`, `Note`, `Piano`, `KeyboardLayout`, `KeyLabelMode`. Code only in `commonMain` |
 | `core:common` | KMP (Android, iOS). Dispatcher qualifiers, `@ApplicationScope`, `ioDispatcher`, `logWarning`. `allowingThreadDiskReads` StrictMode helper in `androidMain` |
-| `core:designsystem` | Theme, color, type, key-color tokens |
-| `core:ui` | Shared composables, `tutorial.TourAnchor` keys for the [Onboard](https://github.com/ThomasKiljanczykDev/Onboard) guided tour |
+| `core:designsystem` | KMP with Compose Multiplatform. Theme, color, type, key-color tokens. Dynamic color in `androidMain` |
+| `core:ui` | KMP with Compose Multiplatform. `LandscapeLayout`, `tutorial.TourAnchor` keys for the [Onboard](https://github.com/ThomasKiljanczykDev/Onboard) guided tour. Window and orientation helpers in `androidMain` |
 | `core:datastore-proto` | KMP (Android, iOS). `user_preferences.proto`, Wire-generated Kotlin, the Okio serializer and the DataStore factory |
 | `core:data` | KMP (Android, iOS). `UserPreferencesRepository` over DataStore. The Android DataStore file and `AndroidTouchAreaSupport` are in `androidMain` |
 | `core:audio` | Oboe, TSF and JNI. `AudioEngine` interface, `OboeAudioEngine`, SF3 asset |
@@ -51,7 +51,7 @@ A `core` module must not reference a `feature` module.
 
 The modules move to Kotlin Multiplatform (KMP) one at a time.
 [ADR 0001](docs/adr/0001-ios-with-kotlin-multiplatform.md) holds the plan and the order.
-A KMP module applies `openpiano.kmp.library`.
+A KMP module applies `openpiano.kmp.library`, or `openpiano.kmp.compose` for Compose Multiplatform UI.
 The plugin adds an Android target, `iosArm64` and `iosSimulatorArm64`.
 Code in `commonMain` uses no `java.*` or `android.*` API.
 Kotlin/Native rejects a test name with `,`, `.`, `:` or `/` in backticks.

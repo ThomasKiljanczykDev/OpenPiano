@@ -1,17 +1,21 @@
 plugins {
-    alias(libs.plugins.openpiano.android.library)
-    alias(libs.plugins.openpiano.android.library.compose)
+    alias(libs.plugins.openpiano.kmp.compose)
 }
 
-android {
-    namespace = "dev.thomas_kiljanczyk.openpiano.core.ui"
-}
+kotlin {
+    android {
+        namespace = "dev.thomas_kiljanczyk.openpiano.core.ui"
+    }
 
-dependencies {
-    api(projects.core.designsystem)
-    api(projects.core.model)
-
-    implementation(projects.core.common)
-    implementation(libs.androidx.activity.compose)
-    implementation(libs.androidx.lifecycle.runtime.compose)
+    sourceSets {
+        commonMain.dependencies {
+            api(projects.core.designsystem)
+            api(projects.core.model)
+            implementation(projects.core.common)
+        }
+        androidMain.dependencies {
+            implementation(libs.androidx.activity.compose)
+            implementation(libs.androidx.lifecycle.runtime.compose)
+        }
+    }
 }

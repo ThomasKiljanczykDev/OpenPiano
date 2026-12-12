@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -27,19 +26,8 @@ import androidx.compose.ui.unit.LayoutDirection
 private const val COMPACT_SMALLEST_WIDTH_DP = 600
 private const val QUARTER_TURN_DEGREES = 90f
 
-/** Insets for [LandscapeLayout] content to use in place of the [WindowInsets] companions. */
-@Stable
-class LandscapeLayoutScope internal constructor(
-    val safeDrawing: WindowInsets,
-    val displayCutout: WindowInsets,
-)
-
-/**
- * Lays out [content] in landscape, rotated a quarter turn on a portrait phone window,
- * e.g. a predictive-back preview before a landscape lock applies.
- */
 @Composable
-fun LandscapeLayout(modifier: Modifier = Modifier, content: @Composable LandscapeLayoutScope.() -> Unit) {
+actual fun LandscapeLayout(modifier: Modifier, content: @Composable LandscapeLayoutScope.() -> Unit) {
     val configuration = LocalConfiguration.current
     // Large screens and multi-window may ignore the orientation lock and stay portrait.
     val rotate = configuration.orientation == Configuration.ORIENTATION_PORTRAIT &&
