@@ -28,6 +28,7 @@ dependencies {
     screenshotDependency(projects.feature.settings.impl)
 
     screenshotDependency(libs.androidx.compose.ui)
+    screenshotDependency(libs.jetbrains.compose.resources)
     screenshotDependency(libs.androidx.compose.ui.tooling.preview)
     screenshotDependency(libs.androidx.compose.material3)
 

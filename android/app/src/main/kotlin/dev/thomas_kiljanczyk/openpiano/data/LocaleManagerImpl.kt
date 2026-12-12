@@ -10,6 +10,7 @@ import dev.thomas_kiljanczyk.openpiano.core.common.di.ApplicationScope
 import dev.thomas_kiljanczyk.openpiano.core.data.repository.UserPreferencesRepository
 import dev.thomas_kiljanczyk.openpiano.feature.settings.impl.domain.LanguageOption
 import dev.thomas_kiljanczyk.openpiano.feature.settings.impl.domain.SupportedLanguages
+import dev.thomas_kiljanczyk.openpiano.feature.settings.impl.domain.toLocaleListCompat
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.SingleIn

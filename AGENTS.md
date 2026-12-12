@@ -40,7 +40,7 @@ It is authoritative for design decisions.
 | `core:midi` | KMP (Android, iOS). `MidiOutputPort` in `commonMain`. `UsbMidiOutputPort` in `androidMain` |
 | `core:testing` | Shared test utilities |
 | `feature:keyboard:impl` | Compose keyboard, `KeyboardViewModel`, navigation |
-| `feature:settings:impl` | Settings screen, `LocaleManager` |
+| `feature:settings:impl` | KMP with Compose Multiplatform. Settings screen, `LocaleManager`. Strings and icons in `composeResources`. `locale_config.xml` and `SupportedLanguages` in `androidMain` |
 | `app` | `OpenPianoApplication`, `MainActivity`, NavHost |
 | `baselineprofile` | Baseline profile generation for startup, key tap and settings navigation |
 | `tools:readme-screenshots`, `tools:gplay-screenshots`, `tools:screenshot-mocks` | Screenshot generation tools. Not shipped |
@@ -52,6 +52,7 @@ A `core` module must not reference a `feature` module.
 The modules move to Kotlin Multiplatform (KMP) one at a time.
 [ADR 0001](docs/adr/0001-ios-with-kotlin-multiplatform.md) holds the plan and the order.
 A KMP module applies `openpiano.kmp.library`, or `openpiano.kmp.compose` for Compose Multiplatform UI.
+A KMP feature module applies `openpiano.kmp.feature`.
 The plugin adds an Android target, `iosArm64` and `iosSimulatorArm64`.
 Code in `commonMain` uses no `java.*` or `android.*` API.
 Kotlin/Native rejects a test name with `,`, `.`, `:` or `/` in backticks.
