@@ -86,6 +86,8 @@ jobs:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/android-setup
       - run: ./gradlew assembleFossDebug assemblePlayDebug
+      - name: Check foss for Firebase
+        run: ../.github/scripts/check-no-firebase.sh app/build/outputs/apk/foss/debug/*.apk
       - name: Compile screenshot test sources
         run: ./gradlew :tools:readme-screenshots:compileDebugScreenshotTestKotlin :tools:gplay-screenshots:compileDebugScreenshotTestKotlin
 

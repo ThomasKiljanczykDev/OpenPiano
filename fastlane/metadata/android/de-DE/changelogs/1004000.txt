@@ -1,0 +1,1 @@
+• Interne Überarbeitung des App-Codes. Die App funktioniert wie bisher

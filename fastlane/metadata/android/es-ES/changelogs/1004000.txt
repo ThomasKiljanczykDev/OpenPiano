@@ -1,0 +1,1 @@
+• Reestructuración interna del código de la app. La app funciona igual que antes
