@@ -40,7 +40,7 @@ It is authoritative for design decisions.
 | `core:analytics` | KMP (Android, iOS). `AnalyticsHelper` interface. No Firebase dependency. See [Product flavors](#product-flavors) |
 | `core:midi` | KMP (Android, iOS). `MidiOutputPort` in `commonMain`. `UsbMidiOutputPort` in `androidMain` |
 | `core:testing` | Shared test utilities |
-| `feature:keyboard:impl` | Compose keyboard, `KeyboardViewModel`, navigation |
+| `feature:keyboard:impl` | KMP with Compose Multiplatform. Compose keyboard, `KeyboardViewModel`, navigation. Touch size and the window lock in `androidMain` |
 | `feature:settings:impl` | KMP with Compose Multiplatform. Settings screen, `LocaleManager`. Strings and icons in `composeResources`. `locale_config.xml` and `SupportedLanguages` in `androidMain` |
 | `app` | `OpenPianoApplication`, `MainActivity`, NavHost |
 | `baselineprofile` | Baseline profile generation for startup, key tap and settings navigation |

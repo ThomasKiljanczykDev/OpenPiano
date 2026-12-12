@@ -13,5 +13,6 @@ dependencies {
     implementation(projects.feature.keyboard.impl)
 
     implementation(libs.androidx.compose.ui)
+    implementation(libs.jetbrains.compose.resources)
     implementation(libs.androidx.compose.material3)
 }

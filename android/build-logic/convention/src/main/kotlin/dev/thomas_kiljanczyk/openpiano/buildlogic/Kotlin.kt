@@ -1,6 +1,7 @@
 package dev.thomas_kiljanczyk.openpiano.buildlogic
 
 import com.android.build.api.dsl.CommonExtension
+import com.android.build.api.dsl.ManagedDevices
 import com.android.build.api.dsl.ManagedVirtualDevice
 import org.gradle.api.JavaVersion
 import org.gradle.api.Project
@@ -42,9 +43,13 @@ fun Project.configureKotlinAndroid(extension: CommonExtension) {
     }
 }
 
-@Suppress("UnstableApiUsage")
 fun configureManagedDevices(extension: CommonExtension) {
-    extension.testOptions.managedDevices.allDevices.maybeCreate(
+    configureManagedDevices(extension.testOptions.managedDevices)
+}
+
+@Suppress("UnstableApiUsage")
+fun configureManagedDevices(managedDevices: ManagedDevices) {
+    managedDevices.allDevices.maybeCreate(
         "pixel6Api34",
         ManagedVirtualDevice::class.java,
     ).apply {

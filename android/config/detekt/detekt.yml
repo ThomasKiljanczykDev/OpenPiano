@@ -56,6 +56,14 @@ style:
         value: 'FIXME:'
   MagicNumber:
     active: true
+    # The detekt defaults plus the KMP Android test source sets.
+    excludes:
+      - '**/test/**'
+      - '**/androidTest/**'
+      - '**/commonTest/**'
+      - '**/iosTest/**'
+      - '**/androidHostTest/**'
+      - '**/androidDeviceTest/**'
     ignoreAnnotated: ['Composable', 'Preview']
     ignorePropertyDeclaration: true
     ignoreCompanionObjectPropertyDeclaration: true

@@ -22,9 +22,6 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
@@ -38,7 +35,15 @@ import dev.thomas_kiljanczyk.openpiano.core.model.KeyRect
 import dev.thomas_kiljanczyk.openpiano.core.model.KeyboardLayout
 import dev.thomas_kiljanczyk.openpiano.core.model.Note
 import dev.thomas_kiljanczyk.openpiano.core.model.Piano
-import dev.thomas_kiljanczyk.openpiano.feature.keyboard.impl.R
+import dev.thomas_kiljanczyk.openpiano.feature.keyboard.impl.resources.Res
+import dev.thomas_kiljanczyk.openpiano.feature.keyboard.impl.resources.keyboard_arrow_left
+import dev.thomas_kiljanczyk.openpiano.feature.keyboard.impl.resources.keyboard_arrow_right
+import dev.thomas_kiljanczyk.openpiano.feature.keyboard.impl.resources.keyboard_double_arrow_left
+import dev.thomas_kiljanczyk.openpiano.feature.keyboard.impl.resources.keyboard_double_arrow_right
+import dev.thomas_kiljanczyk.openpiano.feature.keyboard.impl.resources.keyboard_settings
+import dev.thomas_kiljanczyk.openpiano.feature.keyboard.impl.resources.settings
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 private const val OVERVIEW_HEIGHT_DP = 48
 private const val LABEL_TEXT_SIZE_SP = 11
@@ -68,8 +73,8 @@ fun MockKeyboardScreen(lowestNote: Int, whiteKeyCount: Int, labelMode: KeyLabelM
             Spacer(Modifier.weight(1f))
             IconButton(onClick = {}) {
                 Icon(
-                    ImageVector.vectorResource(R.drawable.settings),
-                    contentDescription = stringResource(R.string.keyboard_settings),
+                    vectorResource(Res.drawable.settings),
+                    contentDescription = stringResource(Res.string.keyboard_settings),
                 )
             }
         }
@@ -78,19 +83,19 @@ fun MockKeyboardScreen(lowestNote: Int, whiteKeyCount: Int, labelMode: KeyLabelM
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconButton(onClick = {}) {
-                Icon(ImageVector.vectorResource(R.drawable.keyboard_double_arrow_left), contentDescription = null)
+                Icon(vectorResource(Res.drawable.keyboard_double_arrow_left), contentDescription = null)
             }
             IconButton(onClick = {}) {
-                Icon(ImageVector.vectorResource(R.drawable.keyboard_arrow_left), contentDescription = null)
+                Icon(vectorResource(Res.drawable.keyboard_arrow_left), contentDescription = null)
             }
             Canvas(modifier = Modifier.weight(1f).fillMaxSize().padding(horizontal = 4.dp, vertical = 4.dp)) {
                 drawMockOverview(lowestNote, whiteKeyCount, keyColors, viewportColor, scrimColor)
             }
             IconButton(onClick = {}) {
-                Icon(ImageVector.vectorResource(R.drawable.keyboard_arrow_right), contentDescription = null)
+                Icon(vectorResource(Res.drawable.keyboard_arrow_right), contentDescription = null)
             }
             IconButton(onClick = {}) {
-                Icon(ImageVector.vectorResource(R.drawable.keyboard_double_arrow_right), contentDescription = null)
+                Icon(vectorResource(Res.drawable.keyboard_double_arrow_right), contentDescription = null)
             }
         }
         Box(modifier = Modifier.weight(1f)) {

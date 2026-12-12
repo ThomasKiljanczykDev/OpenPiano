@@ -159,7 +159,7 @@ jobs:
       - run: >
           ./gradlew
           :core:audio-android:pixel6Api34DebugAndroidTest
-          :feature:keyboard:impl:pixel6Api34DebugAndroidTest
+          :feature:keyboard:impl:pixel6Api34AndroidDeviceTest
           :app:pixel6Api34FossDebugAndroidTest
 
       # AGP reports an emulator that dies during snapshot creation as an empty error
