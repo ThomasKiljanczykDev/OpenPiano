@@ -30,7 +30,7 @@ class UserPreferencesRepositoryImpl @Inject constructor(private val dataStore: D
             .retryWhen { cause, attempt ->
                 if (cause !is IOException) return@retryWhen false
                 Log.w(TAG, "Reading user preferences failed", cause)
-                if (!emittedAny) emit(UserPreferences.getDefaultInstance())
+                if (!emittedAny) emit(UserPreferences())
                 delay(retryDelayMillis(attempt))
                 true
             }
@@ -44,69 +44,67 @@ class UserPreferencesRepositoryImpl @Inject constructor(private val dataStore: D
         preferences.map(UserPreferences::toDomain).distinctUntilChanged()
 
     override val themeMode: Flow<ThemeMode> =
-        preferences.map { it.themeMode.toDomain() ?: ThemeMode.SYSTEM }.distinctUntilChanged()
+        preferences.map { it.theme_mode.toDomain() ?: ThemeMode.SYSTEM }.distinctUntilChanged()
 
     override val tutorialCompletedVersion: Flow<Int> =
-        preferences.map { it.tutorialCompletedVersion }.distinctUntilChanged()
+        preferences.map { it.tutorial_completed_version }.distinctUntilChanged()
 
     override suspend fun setVisibleWhiteKeys(count: Int) {
         val clamped = count.coerceIn(KeyboardSettings.VISIBLE_WHITE_KEYS_RANGE)
         update { stored ->
-            stored.toBuilder()
-                .setVisibleWhiteKeys(clamped)
-                .setLowestNote(KeyboardSettings.clampLowestNote(stored.toDomain().lowestNote, clamped))
-                .build()
+            stored.copy(
+                visible_white_keys = clamped,
+                lowest_note = KeyboardSettings.clampLowestNote(stored.toDomain().lowestNote, clamped),
+            )
         }
     }
 
     override suspend fun setLowestNote(midi: Int) {
         update { stored ->
             val visible = stored.toDomain().visibleWhiteKeys
-            stored.toBuilder()
-                .setLowestNote(KeyboardSettings.clampLowestNote(midi, visible))
-                .build()
+            stored.copy(lowest_note = KeyboardSettings.clampLowestNote(midi, visible))
         }
     }
 
     override suspend fun setLabelMode(mode: KeyLabelMode) {
-        update { it.toBuilder().setLabelMode(mode.toProto()).build() }
+        update { it.copy(label_mode = mode.toProto()) }
     }
 
     override suspend fun setReverbEnabled(enabled: Boolean) {
-        update { it.toBuilder().setReverbState(enabled.toReverbStateProto()).build() }
+        update { it.copy(reverb_state = enabled.toReverbStateProto()) }
     }
 
     override suspend fun setMidiOutputEnabled(enabled: Boolean) {
-        update { it.toBuilder().setMidiOutputEnabled(enabled).build() }
+        update { it.copy(midi_output_enabled = enabled) }
     }
 
     override suspend fun setTouchHitTestMode(mode: TouchHitTestMode) {
-        update { it.toBuilder().setTouchHitTestMode(mode.toProto()).build() }
+        update { it.copy(touch_hit_test_mode = mode.toProto()) }
     }
 
     override suspend fun setAreaOverlapThresholdPercent(percent: Int) {
         val clamped = percent.coerceIn(KeyboardSettings.AREA_OVERLAP_THRESHOLD_PERCENT_RANGE)
-        update { it.toBuilder().setAreaOverlapThresholdPercent(clamped).build() }
+        update { it.copy(area_overlap_threshold_percent = clamped) }
     }
 
     override suspend fun setThemeMode(mode: ThemeMode) {
-        update { it.toBuilder().setThemeMode(mode.toProto()).build() }
+        update { it.copy(theme_mode = mode.toProto()) }
     }
 
     override suspend fun setTutorialCompletedVersion(version: Int) {
-        update { it.toBuilder().setTutorialCompletedVersion(version).build() }
+        update { it.copy(tutorial_completed_version = version) }
     }
 
     override suspend fun getLanguageTag(): String? =
         try {
-            dataStore.data.first().languageTag.ifEmpty { null }
+            dataStore.data.first().language_tag.ifEmpty { null }
         } catch (e: IOException) {
             Log.w(TAG, "Reading language failed", e)
             null
         }
 
     override suspend fun setLanguageTag(tag: String?) {
-        update { it.toBuilder().setLanguageTag(tag.orEmpty()).build() }
+        update { it.copy(language_tag = tag.orEmpty()) }
     }
 
     private suspend fun update(transform: (UserPreferences) -> UserPreferences) {
@@ -129,17 +127,17 @@ private fun retryDelayMillis(attempt: Long): Long =
 
 private fun UserPreferences.toDomain(): KeyboardSettings {
     val defaults = KeyboardSettings.DEFAULT
-    val visible = visibleWhiteKeys.takeIf { it != 0 }?.coerceIn(KeyboardSettings.VISIBLE_WHITE_KEYS_RANGE)
+    val visible = visible_white_keys.takeIf { it != 0 }?.coerceIn(KeyboardSettings.VISIBLE_WHITE_KEYS_RANGE)
         ?: defaults.visibleWhiteKeys
-    val lowest = lowestNote.takeIf { it != 0 } ?: defaults.lowestNote
+    val lowest = lowest_note.takeIf { it != 0 } ?: defaults.lowestNote
     return KeyboardSettings(
         visibleWhiteKeys = visible,
         lowestNote = KeyboardSettings.clampLowestNote(lowest, visible),
-        labelMode = labelMode.toDomain() ?: defaults.labelMode,
-        reverbEnabled = reverbState.toDomain() ?: defaults.reverbEnabled,
-        midiOutputEnabled = midiOutputEnabled,
-        touchHitTestMode = touchHitTestMode.toDomain() ?: defaults.touchHitTestMode,
-        areaOverlapThresholdPercent = areaOverlapThresholdPercent.takeIf { it != 0 }
+        labelMode = label_mode.toDomain() ?: defaults.labelMode,
+        reverbEnabled = reverb_state.toDomain() ?: defaults.reverbEnabled,
+        midiOutputEnabled = midi_output_enabled,
+        touchHitTestMode = touch_hit_test_mode.toDomain() ?: defaults.touchHitTestMode,
+        areaOverlapThresholdPercent = area_overlap_threshold_percent.takeIf { it != 0 }
             ?.coerceIn(KeyboardSettings.AREA_OVERLAP_THRESHOLD_PERCENT_RANGE)
             ?: defaults.areaOverlapThresholdPercent,
     )
@@ -149,7 +147,7 @@ private fun KeyLabelModeProto.toDomain(): KeyLabelMode? = when (this) {
     KeyLabelModeProto.LABEL_NONE -> KeyLabelMode.NONE
     KeyLabelModeProto.LABEL_C_ONLY -> KeyLabelMode.C_ONLY
     KeyLabelModeProto.LABEL_ALL -> KeyLabelMode.ALL
-    KeyLabelModeProto.LABEL_UNSPECIFIED, KeyLabelModeProto.UNRECOGNIZED -> null
+    KeyLabelModeProto.LABEL_UNSPECIFIED -> null
 }
 
 private fun KeyLabelMode.toProto(): KeyLabelModeProto = when (this) {
@@ -161,7 +159,7 @@ private fun KeyLabelMode.toProto(): KeyLabelModeProto = when (this) {
 private fun ReverbStateProto.toDomain(): Boolean? = when (this) {
     ReverbStateProto.REVERB_ON -> true
     ReverbStateProto.REVERB_OFF -> false
-    ReverbStateProto.REVERB_UNSPECIFIED, ReverbStateProto.UNRECOGNIZED -> null
+    ReverbStateProto.REVERB_UNSPECIFIED -> null
 }
 
 private fun Boolean.toReverbStateProto(): ReverbStateProto =
@@ -170,7 +168,7 @@ private fun Boolean.toReverbStateProto(): ReverbStateProto =
 private fun TouchHitTestModeProto.toDomain(): TouchHitTestMode? = when (this) {
     TouchHitTestModeProto.TOUCH_HIT_TEST_MODE_POINT -> TouchHitTestMode.POINT
     TouchHitTestModeProto.TOUCH_HIT_TEST_MODE_AREA -> TouchHitTestMode.AREA
-    TouchHitTestModeProto.TOUCH_HIT_TEST_MODE_UNSPECIFIED, TouchHitTestModeProto.UNRECOGNIZED -> null
+    TouchHitTestModeProto.TOUCH_HIT_TEST_MODE_UNSPECIFIED -> null
 }
 
 private fun TouchHitTestMode.toProto(): TouchHitTestModeProto = when (this) {
@@ -182,7 +180,7 @@ private fun ThemeModeProto.toDomain(): ThemeMode? = when (this) {
     ThemeModeProto.THEME_MODE_SYSTEM -> ThemeMode.SYSTEM
     ThemeModeProto.THEME_MODE_LIGHT -> ThemeMode.LIGHT
     ThemeModeProto.THEME_MODE_DARK -> ThemeMode.DARK
-    ThemeModeProto.THEME_MODE_UNSPECIFIED, ThemeModeProto.UNRECOGNIZED -> null
+    ThemeModeProto.THEME_MODE_UNSPECIFIED -> null
 }
 
 private fun ThemeMode.toProto(): ThemeModeProto = when (this) {
