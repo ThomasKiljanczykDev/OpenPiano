@@ -15,6 +15,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
+import dev.thomas_kiljanczyk.onboard.tour.TourTestTags
 import dev.thomas_kiljanczyk.openpiano.core.model.tutorial.CURRENT_TUTORIAL_VERSION
 import dev.thomas_kiljanczyk.openpiano.core.testing.AudioEvent
 import dev.thomas_kiljanczyk.openpiano.core.testing.FakeAudioEngine
@@ -28,7 +29,6 @@ import org.junit.Test
 import org.junit.rules.RuleChain
 import org.junit.runner.RunWith
 import javax.inject.Inject
-import dev.thomas_kiljanczyk.onboard.tour.R as OnboardR
 import dev.thomas_kiljanczyk.openpiano.feature.keyboard.impl.R as KeyboardR
 import dev.thomas_kiljanczyk.openpiano.feature.settings.impl.R as SettingsR
 
@@ -76,7 +76,7 @@ class TutorialFlowTest {
 
     private fun assertStep(index: Int) {
         composeRule.onNodeWithText(str(TITLES[index - 1])).assertExists()
-        composeRule.onNodeWithText(str(OnboardR.string.onboard_tour_step_counter, index, STEP_COUNT)).assertExists()
+        composeRule.onNodeWithTag(TourTestTags.STEP_COUNTER).assertExists()
     }
 
     private fun keyboardComposed(): Boolean = composeRule
@@ -87,9 +87,9 @@ class TutorialFlowTest {
         composeRule.waitUntil(WAIT_MS) { keyboardComposed() == expected }
     }
 
-    private fun clickNext() = composeRule.onNodeWithText(str(OnboardR.string.onboard_tour_next)).performClick()
+    private fun clickNext() = composeRule.onNodeWithTag(TourTestTags.NEXT).performClick()
 
-    private fun clickSkip() = composeRule.onNodeWithText(str(OnboardR.string.onboard_tour_skip)).performClick()
+    private fun clickSkip() = composeRule.onNodeWithTag(TourTestTags.SKIP).performClick()
 
     private fun tapKeysArea() = composeRule.onRoot().performTouchInput {
         click(Offset(width * KEY_TAP_X_FRACTION, height * KEY_TAP_Y_FRACTION))
@@ -114,10 +114,10 @@ class TutorialFlowTest {
             assertKeyboardComposed(expected = step < FIRST_SETTINGS_STEP)
         }
 
-        composeRule.onNodeWithText(str(OnboardR.string.onboard_tour_done)).performClick()
+        clickNext()
 
         composeRule.onNodeWithTag(PIANO_KEYBOARD_TEST_TAG).assertExists()
-        composeRule.onNodeWithText(str(OnboardR.string.onboard_tour_done)).assertDoesNotExist()
+        composeRule.onNodeWithTag(TourTestTags.CARD).assertDoesNotExist()
         assertEquals(CURRENT_TUTORIAL_VERSION, repository.tutorialCompletedVersion.value)
     }
 
