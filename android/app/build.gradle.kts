@@ -87,6 +87,7 @@ baselineProfile {
 dependencies {
     implementation(projects.core.analytics)
     implementation(projects.core.audio)
+    implementation(projects.core.audioAndroid)
     implementation(projects.core.common)
     implementation(projects.core.data)
     implementation(projects.core.designsystem)

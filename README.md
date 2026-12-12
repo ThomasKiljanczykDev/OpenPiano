@@ -58,9 +58,9 @@ OpenPiano is licensed under the GNU General Public License v3.0 or later. See [L
 
 ## Attribution
 
-The bundled sound bank `android/core/audio/src/main/assets/piano.sf3` comes from "Salamander Grand Piano V3"
+The bundled sound bank `android/core/audio-android/src/main/assets/piano.sf3` comes from "Salamander Grand Piano V3"
 by Alexander Holm, licensed under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
 
-`android/core/audio/src/main/assets/LICENSE.txt` records the full provenance,
+`android/core/audio-android/src/main/assets/LICENSE.txt` records the full provenance,
 the conversion steps, and the upstream license text.
 The scripts in `android/tools/soundfont/` produce the SF3 from the upstream source.

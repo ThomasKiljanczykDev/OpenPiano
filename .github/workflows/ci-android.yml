@@ -158,7 +158,7 @@ jobs:
 
       - run: >
           ./gradlew
-          :core:audio:pixel6Api34DebugAndroidTest
+          :core:audio-android:pixel6Api34DebugAndroidTest
           :feature:keyboard:impl:pixel6Api34DebugAndroidTest
           :app:pixel6Api34FossDebugAndroidTest
 

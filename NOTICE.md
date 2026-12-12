@@ -6,7 +6,7 @@ whose terms are compatible with but distinct from the app's own license.
 
 ## Salamander Grand Piano V3 (bundled sound bank)
 
-`android/core/audio/src/main/assets/piano.sf3` is derived from
+`android/core/audio-android/src/main/assets/piano.sf3` is derived from
 "Salamander Grand Piano V3" by Alexander Holm.
 
 - License: Creative Commons Attribution 3.0 Unported (CC BY 3.0)
@@ -16,12 +16,12 @@ whose terms are compatible with but distinct from the app's own license.
 
 Full provenance, including every processing step applied to the samples
 and the generated SF3, is recorded in
-`android/core/audio/src/main/assets/LICENSE.txt`.
+`android/core/audio-android/src/main/assets/LICENSE.txt`.
 
 ## TinySoundFont (`tsf.h`)
 
 Vendored, unmodified, at
-`android/core/audio/src/main/cpp/third_party/tsf.h`, from
+`android/core/audio/engine/third_party/tsf.h`, from
 <https://github.com/schellingb/TinySoundFont>, commit
 `853a0a171759f1ddba0de1442133a75912bbeffa` (2026-07-19).
 
@@ -33,7 +33,7 @@ Vendored, unmodified, at
 ## stb_vorbis (`stb_vorbis.c`)
 
 Vendored, unmodified, at
-`android/core/audio/src/main/cpp/third_party/stb_vorbis.c`, redistributed
+`android/core/audio/engine/third_party/stb_vorbis.c`, redistributed
 by the TinySoundFont project at the same commit as `tsf.h` above, from
 <https://github.com/nothings/stb>.
 
@@ -43,7 +43,7 @@ by the TinySoundFont project at the same commit as `tsf.h` above, from
 
 ## Oboe
 
-`core:audio` links Oboe (`com.google.oboe:oboe`) as a Gradle/prefab
+`core:audio-android` links Oboe (`com.google.oboe:oboe`) as a Gradle/prefab
 dependency; it is not vendored source in this repository.
 
 - License: Apache License 2.0
