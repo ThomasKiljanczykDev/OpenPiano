@@ -1,0 +1,2 @@
+• Neu: Bluetooth-MIDI-Ausgang. Spiele eine DAW am Computer ohne Kabel. In den Einstellungen aktivieren, dann am Computer verbinden
+• OnePlus: Brechen Akkorde ab, füge die App dem Spielemodus mit Schutz vor Mehrfingergesten hinzu

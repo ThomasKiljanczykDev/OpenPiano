@@ -1,0 +1,2 @@
+• Nowość: wyjście MIDI przez Bluetooth. Graj na DAW w komputerze bez kabla. Włącz je w ustawieniach, a potem połącz się z komputera
+• OnePlus: jeśli akordy się urywają, dodaj aplikację do trybu gry z blokadą gestów wielu palców
