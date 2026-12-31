@@ -38,7 +38,7 @@ It is authoritative for design decisions.
 | `core:audio` | KMP (Android, iOS). `AudioEngine` interface in `commonMain`. The C++ engine (TSF, the event queue, effects) in `engine/`, behind the C header `openpiano_engine.h` |
 | `core:audio-android` | Android only. Oboe, JNI, `OboeAudioEngine`, SF3 asset. Its CMake build links the engine from `core:audio` |
 | `core:analytics` | KMP (Android, iOS). `AnalyticsHelper` interface. No Firebase dependency. See [Product flavors](#product-flavors) |
-| `core:midi` | KMP (Android, iOS). `MidiOutputPort` in `commonMain`. `UsbMidiOutputPort` in `androidMain` |
+| `core:midi` | KMP (Android, iOS). `MidiOutputPort`, `BluetoothMidiController` and USB-first routing in `commonMain`. `UsbMidiOutputPort` and the Bluetooth LE MIDI peripheral in `androidMain` |
 | `core:testing` | KMP (Android, iOS). Fakes in `commonMain`. `MainDispatcherRule` (JUnit) in `androidMain` |
 | `feature:keyboard:impl` | KMP with Compose Multiplatform. Compose keyboard, `KeyboardViewModel`, navigation. Touch size and the window lock in `androidMain` |
 | `feature:settings:impl` | KMP with Compose Multiplatform. Settings screen, `LocaleManager`. Strings and icons in `composeResources`. `locale_config.xml` and `SupportedLanguages` in `androidMain` |
