@@ -1,0 +1,2 @@
+• Novo: saída MIDI por Bluetooth. Toque uma DAW no computador sem cabo. Ative nas configurações e conecte pelo computador
+• No OnePlus, se os acordes cortarem, adicione o app ao modo de jogo com prevenção de multitoque

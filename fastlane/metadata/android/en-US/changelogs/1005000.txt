@@ -1,0 +1,2 @@
+• New: Bluetooth MIDI output. Play a DAW on your computer without a cable. Turn it on in Settings, then connect from the computer
+• On OnePlus, if chords cut off, add the app to gaming mode with multi-touch prevention

@@ -1,0 +1,2 @@
+• Nouveau : sortie MIDI Bluetooth. Jouez une DAW sur ordinateur sans câble. Activez-la dans les paramètres, puis connectez-vous depuis l’ordinateur
+• Sur OnePlus, si les accords se coupent, ajoutez l’app au mode jeu avec la protection multitouch
