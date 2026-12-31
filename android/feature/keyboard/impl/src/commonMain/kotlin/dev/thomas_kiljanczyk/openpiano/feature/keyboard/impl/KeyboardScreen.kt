@@ -91,7 +91,9 @@ fun KeyboardScreen(
     safeDrawing: WindowInsets = WindowInsets.safeDrawing,
     displayCutout: WindowInsets = WindowInsets.displayCutout,
 ) {
-    val midiOutputEnabled by rememberUpdatedState(uiState.settings.midiOutputEnabled)
+    val midiOutputEnabled by rememberUpdatedState(
+        uiState.settings.midiOutputEnabled || uiState.settings.bluetoothMidiOutputEnabled,
+    )
     DisposableEffect(engine, midiOutputPort) {
         onDispose {
             engine.allNotesOff()

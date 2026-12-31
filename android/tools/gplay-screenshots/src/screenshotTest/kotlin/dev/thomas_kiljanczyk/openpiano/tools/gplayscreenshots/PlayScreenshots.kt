@@ -75,6 +75,7 @@ fun Screenshot3Settings() {
             onVisibleWhiteKeysChange = {},
             onReverbEnabledChange = {},
             onMidiOutputEnabledChange = {},
+            onBluetoothMidiOutputEnabledChange = {},
             onTouchHitTestModeChange = {},
             onAreaOverlapThresholdPercentChange = {},
             onReplayTutorial = {},

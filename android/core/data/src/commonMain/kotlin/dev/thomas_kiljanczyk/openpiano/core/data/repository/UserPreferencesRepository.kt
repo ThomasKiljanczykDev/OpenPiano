@@ -6,6 +6,8 @@ import dev.thomas_kiljanczyk.openpiano.core.model.ThemeMode
 import dev.thomas_kiljanczyk.openpiano.core.model.TouchHitTestMode
 import kotlinx.coroutines.flow.Flow
 
+// One setter per stored setting.
+@Suppress("TooManyFunctions")
 interface UserPreferencesRepository {
 
     val keyboardSettings: Flow<KeyboardSettings>
@@ -23,6 +25,8 @@ interface UserPreferencesRepository {
     suspend fun setReverbEnabled(enabled: Boolean)
 
     suspend fun setMidiOutputEnabled(enabled: Boolean)
+
+    suspend fun setBluetoothMidiOutputEnabled(enabled: Boolean)
 
     suspend fun setTouchHitTestMode(mode: TouchHitTestMode)
 

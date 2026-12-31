@@ -10,6 +10,7 @@ Fonctionnalités :
 • Décalage par octave et par touche pour atteindre toute l'étendue du piano.
 • Modes d'étiquette de touche : aucune, do seul, ou tous les noms de note.
 • Sortie MIDI USB — branchez votre appareil à un ordinateur ou une interface audio et jouez une DAW, un synthétiseur, ou tout autre équipement compatible MIDI depuis le clavier de l'application.
+• Sortie MIDI Bluetooth — jouez une DAW sur votre ordinateur sans câble.
 • Un son chaleureux de piano à queue acoustique, échantillonné sur un vrai Yamaha C5 (Salamander Grand Piano, CC BY 3.0), avec réverbération et limiteur.
 • Disponible en anglais, allemand, espagnol, français, polonais, et portugais brésilien.
 

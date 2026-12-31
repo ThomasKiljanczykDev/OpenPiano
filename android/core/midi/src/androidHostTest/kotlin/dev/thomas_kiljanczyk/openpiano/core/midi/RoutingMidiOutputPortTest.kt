@@ -44,6 +44,20 @@ class RoutingMidiOutputPortTest {
     }
 
     @Test
+    fun `a disabled primary releases its notes and yields to the fallback`() =
+        runTest(UnconfinedTestDispatcher()) {
+            val router = RoutingMidiOutputPort(usb, bluetooth, backgroundScope)
+            usb.isConnected.value = true
+            usb.events.clear()
+
+            router.setUsbEnabled(false)
+            router.noteOn(60, 100)
+
+            assertEquals(listOf("all off"), usb.events)
+            assertEquals("on 60", bluetooth.events.last())
+        }
+
+    @Test
     fun `either port connected counts as connected`() = runTest(UnconfinedTestDispatcher()) {
         val router = RoutingMidiOutputPort(usb, bluetooth, backgroundScope)
 

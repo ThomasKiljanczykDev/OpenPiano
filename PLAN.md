@@ -651,3 +651,14 @@ Thus, the design obeys the §2.2 warning: a blocking `AMidi`-style send never ha
 **Settings.** `user_preferences.proto` has `midi_output_enabled` (bool, default false, field 6).
 No output-channel selector exists.
 The output uses channel 0, the same as the synth constant `CHANNEL = 0`.
+
+## 13. Bluetooth LE MIDI output
+
+The device is a BLE MIDI peripheral. A host such as macOS connects to it.
+Android has no API for this role, so `core:midi` implements the GATT server.
+
+- Output only, one host. The characteristic requires encryption, so the host pairs.
+- USB has priority while it is enabled and connected.
+- `midiOutputEnabled` and `bluetoothMidiOutputEnabled` are separate settings.
+- Advertising runs only in the foreground. There is no foreground service.
+- A bonded host keeps its subscription, so the app stores the subscribed addresses.

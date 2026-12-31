@@ -22,7 +22,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
@@ -33,6 +36,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.thomas_kiljanczyk.onboard.tour.LocalTourState
 import dev.thomas_kiljanczyk.onboard.tour.tourAnchor
 import dev.thomas_kiljanczyk.openpiano.core.data.model.KeyboardSettings
+import dev.thomas_kiljanczyk.openpiano.core.midi.BluetoothMidiState
 import dev.thomas_kiljanczyk.openpiano.core.model.KeyLabelMode
 import dev.thomas_kiljanczyk.openpiano.core.model.ThemeMode
 import dev.thomas_kiljanczyk.openpiano.core.model.TouchHitTestMode
@@ -42,6 +46,12 @@ import dev.thomas_kiljanczyk.openpiano.feature.settings.impl.domain.languageAuto
 import dev.thomas_kiljanczyk.openpiano.feature.settings.impl.resources.Res
 import dev.thomas_kiljanczyk.openpiano.feature.settings.impl.resources.arrow_back
 import dev.thomas_kiljanczyk.openpiano.feature.settings.impl.resources.coffee
+import dev.thomas_kiljanczyk.openpiano.feature.settings.impl.resources.settings_bluetooth_midi_bluetooth_off
+import dev.thomas_kiljanczyk.openpiano.feature.settings.impl.resources.settings_bluetooth_midi_failed
+import dev.thomas_kiljanczyk.openpiano.feature.settings.impl.resources.settings_bluetooth_midi_output
+import dev.thomas_kiljanczyk.openpiano.feature.settings.impl.resources.settings_bluetooth_midi_permission_required
+import dev.thomas_kiljanczyk.openpiano.feature.settings.impl.resources.settings_bluetooth_midi_unsupported
+import dev.thomas_kiljanczyk.openpiano.feature.settings.impl.resources.settings_bluetooth_midi_waiting
 import dev.thomas_kiljanczyk.openpiano.feature.settings.impl.resources.settings_donate
 import dev.thomas_kiljanczyk.openpiano.feature.settings.impl.resources.settings_donate_summary
 import dev.thomas_kiljanczyk.openpiano.feature.settings.impl.resources.settings_label_mode
@@ -74,6 +84,7 @@ import dev.thomas_kiljanczyk.openpiano.feature.settings.impl.resources.settings_
 import dev.thomas_kiljanczyk.openpiano.feature.settings.impl.resources.settings_touch_precision
 import dev.thomas_kiljanczyk.openpiano.feature.settings.impl.resources.settings_visible_keys
 import dev.zacsweers.metrox.viewmodel.metroViewModel
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 
@@ -106,6 +117,7 @@ fun SettingsRoute(viewModel: SettingsViewModel = metroViewModel(), onNavigateUp:
         onVisibleWhiteKeysChange = viewModel::setVisibleWhiteKeys,
         onReverbEnabledChange = viewModel::setReverbEnabled,
         onMidiOutputEnabledChange = viewModel::setMidiOutputEnabled,
+        onBluetoothMidiOutputEnabledChange = viewModel::setBluetoothMidiOutputEnabled,
         onTouchHitTestModeChange = viewModel::setTouchHitTestMode,
         onAreaOverlapThresholdPercentChange = viewModel::setAreaOverlapThresholdPercent,
         onReplayTutorial = {
@@ -128,6 +140,7 @@ fun SettingsScreen(
     onVisibleWhiteKeysChange: (Int) -> Unit,
     onReverbEnabledChange: (Boolean) -> Unit,
     onMidiOutputEnabledChange: (Boolean) -> Unit,
+    onBluetoothMidiOutputEnabledChange: (Boolean) -> Unit,
     onTouchHitTestModeChange: (TouchHitTestMode) -> Unit,
     onAreaOverlapThresholdPercentChange: (Int) -> Unit,
     onReplayTutorial: () -> Unit,
@@ -162,6 +175,7 @@ fun SettingsScreen(
             onVisibleWhiteKeysChange = onVisibleWhiteKeysChange,
             onReverbEnabledChange = onReverbEnabledChange,
             onMidiOutputEnabledChange = onMidiOutputEnabledChange,
+            onBluetoothMidiOutputEnabledChange = onBluetoothMidiOutputEnabledChange,
             onTouchHitTestModeChange = onTouchHitTestModeChange,
             onAreaOverlapThresholdPercentChange = onAreaOverlapThresholdPercentChange,
             onReplayTutorial = onReplayTutorial,
@@ -180,6 +194,7 @@ private fun SettingsCardGroupContent(
     onVisibleWhiteKeysChange: (Int) -> Unit,
     onReverbEnabledChange: (Boolean) -> Unit,
     onMidiOutputEnabledChange: (Boolean) -> Unit,
+    onBluetoothMidiOutputEnabledChange: (Boolean) -> Unit,
     onTouchHitTestModeChange: (TouchHitTestMode) -> Unit,
     onAreaOverlapThresholdPercentChange: (Int) -> Unit,
     onReplayTutorial: () -> Unit,
@@ -203,6 +218,7 @@ private fun SettingsCardGroupContent(
             uiState = uiState,
             onReverbEnabledChange = onReverbEnabledChange,
             onMidiOutputEnabledChange = onMidiOutputEnabledChange,
+            onBluetoothMidiOutputEnabledChange = onBluetoothMidiOutputEnabledChange,
         )
         GeneralSection(
             uiState = uiState,
@@ -263,6 +279,7 @@ private fun SoundMidiSection(
     uiState: SettingsUiState,
     onReverbEnabledChange: (Boolean) -> Unit,
     onMidiOutputEnabledChange: (Boolean) -> Unit,
+    onBluetoothMidiOutputEnabledChange: (Boolean) -> Unit,
 ) {
     SettingsCategory(title = stringResource(Res.string.settings_section_sound_midi)) {
         SettingsCardGroup {
@@ -279,6 +296,15 @@ private fun SoundMidiSection(
                     connected = uiState.midiOutputConnected,
                     onCheckedChange = onMidiOutputEnabledChange,
                 )
+            }
+            if (isBluetoothMidiAvailable) {
+                item {
+                    BluetoothMidiOutputRow(
+                        checked = uiState.settings.bluetoothMidiOutputEnabled,
+                        state = uiState.bluetoothMidiState,
+                        onCheckedChange = onBluetoothMidiOutputEnabledChange,
+                    )
+                }
             }
         }
     }
@@ -427,4 +453,35 @@ private fun MidiOutputRow(checked: Boolean, connected: Boolean, onCheckedChange:
         checked = checked,
         onCheckedChange = onCheckedChange,
     )
+}
+
+@Composable
+private fun BluetoothMidiOutputRow(
+    checked: Boolean,
+    state: BluetoothMidiState,
+    onCheckedChange: (Boolean) -> Unit,
+) {
+    var denied by rememberSaveable { mutableStateOf(false) }
+    val requestPermission = rememberBluetoothPermissionRequest { granted ->
+        denied = !granted
+        if (granted) onCheckedChange(true)
+    }
+    val shownState = if (denied) BluetoothMidiState.PERMISSION_REQUIRED else state
+    val title = stringResource(Res.string.settings_bluetooth_midi_output)
+    val status = bluetoothMidiStatus(shownState)?.let { stringResource(it) }
+    SettingsCheckbox(
+        title = if (status == null) title else "$title ($status)",
+        checked = checked,
+        onCheckedChange = { enable -> if (enable) requestPermission() else onCheckedChange(false) },
+    )
+}
+
+private fun bluetoothMidiStatus(state: BluetoothMidiState): StringResource? = when (state) {
+    BluetoothMidiState.OFF -> null
+    BluetoothMidiState.BLUETOOTH_OFF -> Res.string.settings_bluetooth_midi_bluetooth_off
+    BluetoothMidiState.PERMISSION_REQUIRED -> Res.string.settings_bluetooth_midi_permission_required
+    BluetoothMidiState.UNSUPPORTED -> Res.string.settings_bluetooth_midi_unsupported
+    BluetoothMidiState.FAILED -> Res.string.settings_bluetooth_midi_failed
+    BluetoothMidiState.WAITING -> Res.string.settings_bluetooth_midi_waiting
+    BluetoothMidiState.CONNECTED -> Res.string.settings_midi_output_connected
 }

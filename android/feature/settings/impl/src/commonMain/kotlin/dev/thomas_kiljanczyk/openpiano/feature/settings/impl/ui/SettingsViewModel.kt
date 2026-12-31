@@ -7,7 +7,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.thomas_kiljanczyk.openpiano.core.data.repository.UserPreferencesRepository
 import dev.thomas_kiljanczyk.openpiano.core.data.touch.TouchAreaSupport
-import dev.thomas_kiljanczyk.openpiano.core.midi.MidiOutputPort
+import dev.thomas_kiljanczyk.openpiano.core.midi.BluetoothMidiController
+import dev.thomas_kiljanczyk.openpiano.core.midi.MidiOutputRouting
 import dev.thomas_kiljanczyk.openpiano.core.model.KeyLabelMode
 import dev.thomas_kiljanczyk.openpiano.core.model.ThemeMode
 import dev.thomas_kiljanczyk.openpiano.core.model.TouchHitTestMode
@@ -31,7 +32,8 @@ class SettingsViewModel(
     private val localeManager: LocaleManager,
     private val settingsRepository: UserPreferencesRepository,
     touchAreaSupport: TouchAreaSupport,
-    midiOutputPort: MidiOutputPort,
+    midiOutputRouting: MidiOutputRouting,
+    bluetoothMidiController: BluetoothMidiController,
 ) : ViewModel() {
 
     val languageOptions: List<LanguageOption> = languageOptionsProvider.options()
@@ -43,9 +45,10 @@ class SettingsViewModel(
     val uiState: StateFlow<SettingsUiState?> =
         combine(
             settingsRepository.keyboardSettings,
-            midiOutputPort.isConnected,
+            midiOutputRouting.usbConnected,
             flowOf(touchAreaSupport.isSupported),
             settingsRepository.themeMode,
+            bluetoothMidiController.state,
             ::SettingsUiState,
         )
             .stateIn(
@@ -81,6 +84,10 @@ class SettingsViewModel(
 
     fun setMidiOutputEnabled(enabled: Boolean) {
         viewModelScope.launch { settingsRepository.setMidiOutputEnabled(enabled) }
+    }
+
+    fun setBluetoothMidiOutputEnabled(enabled: Boolean) {
+        viewModelScope.launch { settingsRepository.setBluetoothMidiOutputEnabled(enabled) }
     }
 
     fun setTouchHitTestMode(mode: TouchHitTestMode) {

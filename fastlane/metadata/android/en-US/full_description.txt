@@ -10,6 +10,7 @@ Features:
 • Octave and single-key shift controls to reach the full range of the piano.
 • Key label modes: off, C-only, or every note name.
 • USB MIDI output — plug your device into a computer or audio interface and play a DAW, synth, or any other MIDI-capable gear with the app's keyboard.
+• Bluetooth MIDI output — play a DAW on your computer without a cable.
 • A warm acoustic grand piano sound, sampled from a real Yamaha C5 (Salamander Grand Piano, CC BY 3.0), plus reverb and a limiter.
 • Available in English, German, Spanish, French, Polish, and Brazilian Portuguese.
 

@@ -1,6 +1,6 @@
 # Privacy policy — OpenPiano
 
-Effective date: 2026-09-23
+Effective date: 2026-12-31
 
 This policy covers the OpenPiano Android app,
 package `dev.thomas_kiljanczyk.openpiano`, in both its `foss` and `play`
@@ -21,7 +21,17 @@ OpenPiano does not collect, store, or transmit:
 - any custom, in-app usage event (which key was pressed, which screen
   was opened, session length, and so on)
 
-OpenPiano requests no runtime (dangerous) Android permissions.
+OpenPiano requests one runtime permission, "Nearby devices" (Android 12 and
+later), and only when you turn on Bluetooth MIDI output.
+
+## Bluetooth MIDI output
+
+While Bluetooth MIDI output is on and the app is in the foreground, your device
+advertises its Bluetooth name so that a computer can connect to it. The app sends
+the notes you play to that computer over an encrypted, paired connection. It
+stores the Bluetooth address of each computer that subscribed, on your device
+only, to resume the connection later. Nothing is sent to the developer or to any
+third party.
 
 ## What is collected
 

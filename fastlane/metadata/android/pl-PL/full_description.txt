@@ -10,6 +10,7 @@ Funkcje:
 • Przesunięcie o oktawę i o pojedynczy klawisz, by dosięgnąć całego zakresu pianina.
 • Tryby etykiet klawiszy: brak, tylko C, lub wszystkie nazwy dźwięków.
 • Wyjście MIDI przez USB — podłącz urządzenie do komputera lub interfejsu audio i steruj DAW-em, syntezatorem, lub innym sprzętem zgodnym z MIDI z klawiatury aplikacji.
+• Wyjście MIDI przez Bluetooth — graj na DAW w komputerze bez kabla.
 • Ciepłe brzmienie akustycznego pianina koncertowego, nagrane z prawdziwego Yamaha C5 (Salamander Grand Piano, CC BY 3.0), z pogłosem i limiterem.
 • Dostępne w językach: angielskim, niemieckim, hiszpańskim, francuskim, polskim, i brazylijskim portugalskim.
 

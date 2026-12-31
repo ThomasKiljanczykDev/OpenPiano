@@ -12,10 +12,11 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(projects.core.data)
-            implementation(projects.core.midi)
+            api(projects.core.midi)
             implementation(libs.onboard.tour)
         }
         androidMain.dependencies {
+            implementation(libs.androidx.activity.compose)
             implementation(libs.androidx.core.ktx)
         }
         getByName("androidHostTest").dependencies {
