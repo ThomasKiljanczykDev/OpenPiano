@@ -12,7 +12,7 @@ import android.os.Looper
 import androidx.annotation.DeprecatedSinceApi
 import dev.thomas_kiljanczyk.openpiano.core.model.MidiMessage
 import dev.zacsweers.metro.AppScope
-import dev.zacsweers.metro.ContributesBinding
+import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -37,7 +37,7 @@ internal class MidiSender {
 
 // Device state is only touched on the main looper, where every MidiManager callback is delivered.
 @SingleIn(AppScope::class)
-@ContributesBinding(AppScope::class)
+@Inject
 class UsbMidiOutputPort(context: Context) : MidiOutputPort {
 
     private val handler = Handler(Looper.getMainLooper())
