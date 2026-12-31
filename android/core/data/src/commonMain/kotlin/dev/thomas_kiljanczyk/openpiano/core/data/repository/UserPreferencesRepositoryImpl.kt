@@ -81,6 +81,10 @@ class UserPreferencesRepositoryImpl(private val dataStore: DataStore<UserPrefere
         update { it.copy(midi_output_enabled = enabled) }
     }
 
+    override suspend fun setBluetoothMidiOutputEnabled(enabled: Boolean) {
+        update { it.copy(bluetooth_midi_output_enabled = enabled) }
+    }
+
     override suspend fun setTouchHitTestMode(mode: TouchHitTestMode) {
         update { it.copy(touch_hit_test_mode = mode.toProto()) }
     }
@@ -139,6 +143,7 @@ private fun UserPreferences.toDomain(): KeyboardSettings {
         labelMode = label_mode.toDomain() ?: defaults.labelMode,
         reverbEnabled = reverb_state.toDomain() ?: defaults.reverbEnabled,
         midiOutputEnabled = midi_output_enabled,
+        bluetoothMidiOutputEnabled = bluetooth_midi_output_enabled,
         touchHitTestMode = touch_hit_test_mode.toDomain() ?: defaults.touchHitTestMode,
         areaOverlapThresholdPercent = area_overlap_threshold_percent.takeIf { it != 0 }
             ?.coerceIn(KeyboardSettings.AREA_OVERLAP_THRESHOLD_PERCENT_RANGE)

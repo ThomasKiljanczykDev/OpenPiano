@@ -19,6 +19,7 @@ message UserPreferences {
   string language_tag = 9;
   ThemeMode theme_mode = 10;
   int32 tutorial_completed_version = 11;
+  bool bluetooth_midi_output_enabled = 12;
 }
 
 enum KeyLabelMode {

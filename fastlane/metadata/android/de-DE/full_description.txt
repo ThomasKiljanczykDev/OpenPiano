@@ -10,6 +10,7 @@ Funktionen:
 • Oktav- und Einzeltasten-Verschiebung, um den vollen Tonumfang des Klaviers zu erreichen.
 • Tastenbeschriftung: aus, nur C, oder alle Notennamen.
 • USB-MIDI-Ausgang — verbinde dein Gerät mit einem Computer oder Audio-Interface und spiele damit eine DAW, einen Synthesizer oder jedes andere MIDI-fähige Gerät.
+• Bluetooth-MIDI-Ausgang — spiele eine DAW auf deinem Computer ohne Kabel.
 • Ein warmer Konzertflügel-Klang, gesampelt von einem echten Yamaha C5 (Salamander Grand Piano, CC BY 3.0), mit Reverb und Limiter.
 • Verfügbar auf Englisch, Deutsch, Spanisch, Französisch, Polnisch, und brasilianischem Portugiesisch.
 

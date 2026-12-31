@@ -4,6 +4,7 @@ import android.content.Context
 import dev.thomas_kiljanczyk.openpiano.core.analytics.AnalyticsHelper
 import dev.thomas_kiljanczyk.openpiano.core.audio.AudioEngine
 import dev.thomas_kiljanczyk.openpiano.data.LocaleManagerImpl
+import dev.thomas_kiljanczyk.openpiano.data.MidiOutputCoordinator
 import dev.thomas_kiljanczyk.openpiano.data.ThemeManager
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.DependencyGraph
@@ -16,6 +17,7 @@ interface OpenPianoGraph : ViewModelGraph {
     val themeManager: ThemeManager
     val analyticsHelper: AnalyticsHelper
     val audioEngine: AudioEngine
+    val midiOutputCoordinator: MidiOutputCoordinator
 }
 
 @DependencyGraph(AppScope::class)

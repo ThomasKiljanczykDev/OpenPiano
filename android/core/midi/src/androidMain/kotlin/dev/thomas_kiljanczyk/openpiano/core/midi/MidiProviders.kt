@@ -14,9 +14,15 @@ object MidiProviders {
 
     @Provides
     @SingleIn(AppScope::class)
-    fun providesMidiOutputPort(
+    fun providesRoutingPort(
         usb: UsbMidiOutputPort,
         bluetooth: BleMidiOutputPort,
         @ApplicationScope scope: CoroutineScope,
-    ): MidiOutputPort = RoutingMidiOutputPort(usb, bluetooth, scope)
+    ): RoutingMidiOutputPort = RoutingMidiOutputPort(usb, bluetooth, scope)
+
+    @Provides
+    fun providesMidiOutputPort(router: RoutingMidiOutputPort): MidiOutputPort = router
+
+    @Provides
+    fun providesMidiOutputRouting(router: RoutingMidiOutputPort): MidiOutputRouting = router
 }

@@ -17,9 +17,15 @@
     <string name="settings_label_mode_all">Todas</string>
     <string name="settings_visible_keys">Teclas brancas visíveis</string>
     <string name="settings_reverb">Reverberação</string>
-    <string name="settings_midi_output">Saída MIDI</string>
+    <string name="settings_midi_output">Saída MIDI USB</string>
     <string name="settings_midi_output_connected">Conectado</string>
     <string name="settings_midi_output_not_connected">Não conectado</string>
+    <string name="settings_bluetooth_midi_output">Saída MIDI Bluetooth</string>
+    <string name="settings_bluetooth_midi_bluetooth_off">Bluetooth desativado</string>
+    <string name="settings_bluetooth_midi_permission_required">Permita o acesso a dispositivos por perto</string>
+    <string name="settings_bluetooth_midi_unsupported">Não compatível com este dispositivo</string>
+    <string name="settings_bluetooth_midi_failed">Não foi possível iniciar</string>
+    <string name="settings_bluetooth_midi_waiting">Aguardando conexão</string>
     <string name="settings_touch_hit_test_mode">Modo de toque</string>
     <string name="settings_touch_hit_test_mode_point">Ponto</string>
     <string name="settings_touch_hit_test_mode_area">Área</string>

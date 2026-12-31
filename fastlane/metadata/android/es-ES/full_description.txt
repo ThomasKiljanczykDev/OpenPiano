@@ -10,6 +10,7 @@ Características:
 • Controles de desplazamiento por octava y por tecla individual, para alcanzar todo el rango del piano.
 • Modos de etiqueta de tecla: sin etiquetas, solo Do, o todos los nombres de nota.
 • Salida MIDI por USB — conecta tu dispositivo a un ordenador o interfaz de audio y controla una DAW, un sintetizador, o cualquier otro equipo compatible con MIDI desde el teclado de la app.
+• Salida MIDI por Bluetooth — toca una DAW en tu ordenador sin cables.
 • Un sonido cálido de piano de cola acústico, muestreado de un Yamaha C5 real (Salamander Grand Piano, CC BY 3.0), con reverb y limitador.
 • Disponible en inglés, alemán, español, francés, polaco, y portugués brasileño.
 

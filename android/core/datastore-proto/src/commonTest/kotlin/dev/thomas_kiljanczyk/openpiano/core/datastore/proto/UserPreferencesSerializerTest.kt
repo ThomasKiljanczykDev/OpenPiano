@@ -49,6 +49,14 @@ class UserPreferencesSerializerTest {
     }
 
     @Test
+    fun keepsBluetoothMidiOutput() = runTest {
+        val stored = EXPECTED.copy(bluetooth_midi_output_enabled = true)
+        val sink = Buffer()
+        UserPreferencesSerializer.writeTo(stored, sink)
+        assertEquals(stored, read(sink.readByteString()))
+    }
+
+    @Test
     fun ignoresReservedField() = runTest {
         val decoded = read(Buffer().write(RESERVED_FIELD_2).write(RELEASE_1_3_0_BYTES).readByteString())
         assertEquals(EXPECTED.copy(unknownFields = decoded.unknownFields), decoded)

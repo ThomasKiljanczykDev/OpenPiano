@@ -66,6 +66,7 @@ private fun state(
         labelMode = labelMode,
         reverbEnabled = reverbEnabled,
         midiOutputEnabled = midiOutputEnabled,
+        bluetoothMidiOutputEnabled = false,
         touchHitTestMode = touchHitTestMode,
         areaOverlapThresholdPercent = areaOverlapThresholdPercent,
     ),

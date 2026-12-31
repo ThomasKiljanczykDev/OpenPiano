@@ -13,7 +13,18 @@
 # OpenPiano
 
 OpenPiano is an open source touchscreen piano keyboard app with low-latency sound.
-Its USB MIDI output can also drive external gear or a DAW.
+Its USB or Bluetooth MIDI output can also drive external gear or a DAW.
+
+### Bluetooth MIDI on macOS
+
+1. In OpenPiano, turn on **Bluetooth MIDI output** in the settings.
+2. On the Mac, open **Audio MIDI Setup**, then **Window > Show MIDI Studio**.
+3. Select the **Bluetooth** button in the toolbar, then **Connect** next to your device, and accept the pairing.
+
+### Chords cut off on OnePlus devices
+
+System three-finger gestures take over the touches when you press a chord.
+Add OpenPiano to the OnePlus gaming mode and turn on its multi-touch prevention.
 
 OpenPiano has no ads, no in-app purchases, and no account.
 I wrote OpenPiano because every "free" piano app that I tried interrupted play with full-screen ads.

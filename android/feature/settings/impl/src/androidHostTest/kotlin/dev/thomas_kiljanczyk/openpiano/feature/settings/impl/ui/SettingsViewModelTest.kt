@@ -2,10 +2,12 @@ package dev.thomas_kiljanczyk.openpiano.feature.settings.impl.ui
 
 import app.cash.turbine.test
 import dev.thomas_kiljanczyk.openpiano.core.data.model.KeyboardSettings
+import dev.thomas_kiljanczyk.openpiano.core.midi.BluetoothMidiState
 import dev.thomas_kiljanczyk.openpiano.core.model.KeyLabelMode
 import dev.thomas_kiljanczyk.openpiano.core.model.ThemeMode
 import dev.thomas_kiljanczyk.openpiano.core.model.TouchHitTestMode
-import dev.thomas_kiljanczyk.openpiano.core.testing.FakeMidiOutputPort
+import dev.thomas_kiljanczyk.openpiano.core.testing.FakeBluetoothMidiController
+import dev.thomas_kiljanczyk.openpiano.core.testing.FakeMidiOutputRouting
 import dev.thomas_kiljanczyk.openpiano.core.testing.FakeTouchAreaSupport
 import dev.thomas_kiljanczyk.openpiano.core.testing.FakeUserPreferencesRepository
 import dev.thomas_kiljanczyk.openpiano.core.testing.MainDispatcherRule
@@ -27,7 +29,8 @@ class SettingsViewModelTest {
     val mainDispatcherRule = MainDispatcherRule()
 
     private val repository = FakeUserPreferencesRepository()
-    private val midiOutputPort = FakeMidiOutputPort()
+    private val midiOutputRouting = FakeMidiOutputRouting()
+    private val bluetoothMidi = FakeBluetoothMidiController()
     private val localeManager = FakeLocaleManager(LanguageOption("pl"))
     private val options = listOf(LanguageOption.SYSTEM, LanguageOption("pl"))
 
@@ -36,7 +39,8 @@ class SettingsViewModelTest {
         localeManager = localeManager,
         settingsRepository = repository,
         touchAreaSupport = FakeTouchAreaSupport(touchAreaSupported),
-        midiOutputPort = midiOutputPort,
+        midiOutputRouting = midiOutputRouting,
+        bluetoothMidiController = bluetoothMidi,
     )
 
     @Test
@@ -94,8 +98,17 @@ class SettingsViewModelTest {
     fun `uiState reflects midi connection`() = runTest {
         viewModel().uiState.filterNotNull().test {
             assertFalse(awaitItem().midiOutputConnected)
-            midiOutputPort.setConnected(true)
+            midiOutputRouting.setUsbConnected(true)
             assertTrue(awaitItem().midiOutputConnected)
+        }
+    }
+
+    @Test
+    fun `uiState reflects the bluetooth midi state`() = runTest {
+        viewModel().uiState.filterNotNull().test {
+            assertEquals(BluetoothMidiState.OFF, awaitItem().bluetoothMidiState)
+            bluetoothMidi.setState(BluetoothMidiState.CONNECTED)
+            assertEquals(BluetoothMidiState.CONNECTED, awaitItem().bluetoothMidiState)
         }
     }
 
@@ -114,6 +127,7 @@ class SettingsViewModelTest {
         viewModel.setLabelMode(KeyLabelMode.NONE)
         viewModel.setReverbEnabled(false)
         viewModel.setMidiOutputEnabled(true)
+        viewModel.setBluetoothMidiOutputEnabled(true)
         viewModel.setTouchHitTestMode(TouchHitTestMode.POINT)
         viewModel.setAreaOverlapThresholdPercent(KeyboardSettings.AREA_OVERLAP_THRESHOLD_PERCENT_RANGE.first)
         viewModel.setThemeMode(ThemeMode.LIGHT)
@@ -123,6 +137,7 @@ class SettingsViewModelTest {
             labelMode = KeyLabelMode.NONE,
             reverbEnabled = false,
             midiOutputEnabled = true,
+            bluetoothMidiOutputEnabled = true,
             touchHitTestMode = TouchHitTestMode.POINT,
             areaOverlapThresholdPercent = KeyboardSettings.AREA_OVERLAP_THRESHOLD_PERCENT_RANGE.first,
         )

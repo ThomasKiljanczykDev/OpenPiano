@@ -38,11 +38,19 @@ open class OpenPianoApplication : Application() {
         // Process-scoped, not per-activity: a finishing activity's onStop can land after its
         // replacement's onStart and would stop the stream under the visible one.
         val audioEngine = graph.audioEngine
+        val midiOutput = graph.midiOutputCoordinator
+        midiOutput.start()
         ProcessLifecycleOwner.get().lifecycle.addObserver(
             object : DefaultLifecycleObserver {
-                override fun onStart(owner: LifecycleOwner) = audioEngine.start()
+                override fun onStart(owner: LifecycleOwner) {
+                    audioEngine.start()
+                    midiOutput.setForeground(true)
+                }
 
-                override fun onStop(owner: LifecycleOwner) = audioEngine.stop()
+                override fun onStop(owner: LifecycleOwner) {
+                    audioEngine.stop()
+                    midiOutput.setForeground(false)
+                }
             },
         )
     }

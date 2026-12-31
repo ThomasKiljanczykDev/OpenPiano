@@ -10,6 +10,7 @@ Recursos:
 • Deslocamento por oitava e por tecla individual, para alcançar todo o intervalo do piano.
 • Modos de rótulo de tecla: nenhum, apenas Dó, ou todos os nomes das notas.
 • Saída MIDI por USB — conecte seu dispositivo a um computador ou interface de áudio e toque uma DAW, um sintetizador, ou qualquer outro equipamento compatível com MIDI a partir do teclado do app.
+• Saída MIDI por Bluetooth — toque uma DAW no computador sem cabo.
 • Um som quente de piano de cauda acústico, amostrado de um Yamaha C5 real (Salamander Grand Piano, CC BY 3.0), com reverberação e limitador.
 • Disponível em inglês, alemão, espanhol, francês, polonês, e português brasileiro.
 

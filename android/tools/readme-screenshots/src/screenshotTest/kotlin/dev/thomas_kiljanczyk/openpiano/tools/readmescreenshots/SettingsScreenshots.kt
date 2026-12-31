@@ -30,6 +30,7 @@ fun SettingsScreenDarkScreenshot() {
                 onVisibleWhiteKeysChange = {},
                 onReverbEnabledChange = {},
                 onMidiOutputEnabledChange = {},
+                onBluetoothMidiOutputEnabledChange = {},
                 onTouchHitTestModeChange = {},
                 onAreaOverlapThresholdPercentChange = {},
                 onReplayTutorial = {},

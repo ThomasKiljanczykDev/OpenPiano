@@ -11,6 +11,7 @@ data class KeyboardSettings(
     val labelMode: KeyLabelMode,
     val reverbEnabled: Boolean,
     val midiOutputEnabled: Boolean,
+    val bluetoothMidiOutputEnabled: Boolean,
     val touchHitTestMode: TouchHitTestMode,
     val areaOverlapThresholdPercent: Int,
 ) {
@@ -24,6 +25,7 @@ data class KeyboardSettings(
             labelMode = KeyLabelMode.C_ONLY,
             reverbEnabled = true,
             midiOutputEnabled = false,
+            bluetoothMidiOutputEnabled = false,
             touchHitTestMode = TouchHitTestMode.AREA,
             areaOverlapThresholdPercent = 35,
         )

@@ -38,6 +38,9 @@ class FakeUserPreferencesRepository(initial: KeyboardSettings = KeyboardSettings
     override suspend fun setMidiOutputEnabled(enabled: Boolean) =
         state.update { it.copy(midiOutputEnabled = enabled) }
 
+    override suspend fun setBluetoothMidiOutputEnabled(enabled: Boolean) =
+        state.update { it.copy(bluetoothMidiOutputEnabled = enabled) }
+
     override suspend fun setTouchHitTestMode(mode: TouchHitTestMode) =
         state.update { it.copy(touchHitTestMode = mode) }
 
